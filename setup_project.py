@@ -1,0 +1,58 @@
+"""Create and validate the local Python environment."""
+import argparse
+import importlib.util
+import os
+from pathlib import Path
+import subprocess
+import sys
+import venv
+
+ROOT = Path(__file__).resolve().parent
+VERSION = (3, 14)
+
+
+def check():
+    if sys.version_info[:2] != VERSION or sys.maxsize <= 2**32:
+        raise RuntimeError("Python 3.14 (64-bit) is required.")
+    for name in ("requirements.txt", "config.py", "preprocessing.py", "app.py",
+                 "Dataset/CMAPSSData/train_FD001.txt",
+                 "Dataset/CMAPSSData/test_FD001.txt",
+                 "Dataset/CMAPSSData/RUL_FD001.txt"):
+        if not (ROOT / name).is_file():
+            raise RuntimeError(f"Required project file is missing: {name}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--run", action="store_true")
+    args = parser.parse_args()
+    try:
+        check()
+        if args.run:
+            if importlib.util.find_spec("streamlit") is None:
+                raise RuntimeError("Dashboard support is not available in this data-preparation release.")
+            subprocess.run([sys.executable, "-m", "streamlit", "run", str(ROOT / "app.py")],
+                           cwd=ROOT, check=True)
+        elif not args.check:
+            environment = ROOT / ".venv"
+            interpreter = environment / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+            if not environment.exists():
+                venv.EnvBuilder(with_pip=True).create(environment)
+            if not interpreter.is_file():
+                raise RuntimeError("Existing .venv is incomplete. Use a fresh project directory.")
+            subprocess.run([str(interpreter), str(Path(__file__).resolve()), "--check"], check=True)
+            subprocess.run([str(interpreter), "-m", "pip", "install", "-r",
+                            str(ROOT / "requirements.txt")], check=True)
+            subprocess.run([str(interpreter), "-m", "pip", "check"], check=True)
+            subprocess.run([str(interpreter), "-c", "import numpy; print('NumPy', numpy.__version__)"],
+                           check=True)
+            print("Setup complete. Run preprocessing.py with the .venv Python interpreter.")
+        else:
+            print("Python and required files verified.")
+    except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
+        parser.exit(1, f"Setup failed: {error}\n")
+
+
+if __name__ == "__main__":
+    main()
