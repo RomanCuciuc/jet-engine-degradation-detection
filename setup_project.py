@@ -1,4 +1,4 @@
-"""Create and validate the local Python environment."""
+#Create and validate the local Python environment.
 import argparse
 import importlib.util
 import os
@@ -8,13 +8,22 @@ import sys
 import venv
 
 ROOT = Path(__file__).resolve().parent
-VERSION = (3, 14)
+VERSION = (3, 14)# (3, 10)
 
 
 def check():
     if sys.version_info[:2] != VERSION or sys.maxsize <= 2**32:
         raise RuntimeError("Python 3.14 (64-bit) is required.")
-    for name in ("requirements.txt", "config.py", "preprocessing.py", "app.py",
+
+    for name in ("requirements.txt",
+                 "config.py",
+                 "preprocessing.py",
+                 "app.py",
+                 "train_xgboost.py",
+                 "train_lstm.py",
+                 "modeling.py",
+                 "lstm_training.py",
+                 "training_common.py",
                  "Dataset/CMAPSSData/train_FD001.txt",
                  "Dataset/CMAPSSData/test_FD001.txt",
                  "Dataset/CMAPSSData/RUL_FD001.txt"):
@@ -23,33 +32,43 @@ def check():
 
 
 def main():
+    # in cmd run
     parser = argparse.ArgumentParser(description=__doc__)
+
+    #todo extend
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--run", action="store_true")
+
     args = parser.parse_args()
     try:
         check()
         if args.run:
             if importlib.util.find_spec("streamlit") is None:
-                raise RuntimeError("Dashboard support is not available in this data-preparation release.")
-            subprocess.run([sys.executable, "-m", "streamlit", "run", str(ROOT / "app.py")],
-                           cwd=ROOT, check=True)
+                raise RuntimeError("Dashboard support is not available in this release.")
+            subprocess.run([sys.executable, "-m", "streamlit", "run", str(ROOT / "app.py")], cwd=ROOT, check=True)
         elif not args.check:
             environment = ROOT / ".venv"
             interpreter = environment / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+
             if not environment.exists():
                 venv.EnvBuilder(with_pip=True).create(environment)
             if not interpreter.is_file():
                 raise RuntimeError("Existing .venv is incomplete. Use a fresh project directory.")
+
             subprocess.run([str(interpreter), str(Path(__file__).resolve()), "--check"], check=True)
-            subprocess.run([str(interpreter), "-m", "pip", "install", "-r",
-                            str(ROOT / "requirements.txt")], check=True)
+            #subprocess.run([str(interpreter), "-v", "pip", "check"], check=True)
+            subprocess.run([str(interpreter), "-m", "pip", "install", "-r", str(ROOT / "requirements.txt")], check=True)
             subprocess.run([str(interpreter), "-m", "pip", "check"], check=True)
-            subprocess.run([str(interpreter), "-c", "import numpy; print('NumPy', numpy.__version__)"],
+
+            subprocess.run([str(interpreter), "-c",
+                            "import numpy, xgboost, sklearn, torch; "
+                            "print('NumPy', numpy.__version__, 'XGBoost', xgboost.__version__, "
+                            "'scikit-learn', sklearn.__version__, 'PyTorch', torch.__version__)"],
                            check=True)
+
             print("Setup complete. Run preprocessing.py with the .venv Python interpreter.")
         else:
-            print("Python and required files verified.")
+            print("Python and required files verified")
     except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Setup failed: {error}\n")
 

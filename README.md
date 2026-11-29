@@ -7,21 +7,31 @@ remaining useful life is at most 20, 30 or 50 cycles.
 ## Current functionality
 
 Data preparation validates FD001, splits histories by engine, fits preprocessing
-on training engines and saves aligned inputs. Model training, evaluation and the
-Streamlit interface are reserved for subsequent releases. Their existing entry
-points report their availability. Model performance has not yet been measured.
+on training engines and saves aligned inputs. XGBoost and LSTM training, validation
+threshold selection, model persistence and inference are implemented for all three
+horizons. Full held-out evaluation and the Streamlit interface are subsequent
+components. Short validation runs verify the training implementation.
 
 ## System requirements and installation
 
-Use standard 64-bit CPython 3.14 with pip and venv. The current dependency is
-NumPy 2.3.5, pinned in requirements.txt. Execution uses CPU. Initial installation
-requires access to PyPI.
+Use standard 64-bit CPython 3.14 with pip and venv. Core dependencies are
+NumPy 2.3.5, XGBoost 3.2.0, scikit-learn 1.8.0 and PyTorch 2.10.0. These and their
+shared runtime dependencies are pinned in requirements.txt. Execution uses CPU.
+Initial installation requires access to PyPI. Platform-specific dependencies
+selected by binary wheels are recorded by the installed environment.
 
 Windows requires the Python launcher or Python on PATH. Linux may require the
 distribution's Python 3.14 venv package. Linux and macOS use Bash for the launchers.
-Supported platforms require an available NumPy binary wheel. The current stage
-needs no separately configured compiler. Future model/dashboard dependencies
-will be pinned and tested when those components are implemented.
+Supported platforms require binary wheels for all pinned packages. The current
+PyTorch macOS wheels target Apple Silicon. Windows uses the Microsoft Visual C++
+2015-2022 x64 runtime if the DLL loader reports it missing. macOS XGBoost may
+require the OpenMP runtime (libomp). Linux requires a compatible glibc and OpenMP
+runtime for the published wheels. PyPI may install platform-specific accelerator
+runtime packages on Linux even though training explicitly uses CPU.
+
+Upstream installation details are available in the
+[XGBoost installation guide](https://xgboost.readthedocs.io/en/stable/install.html)
+and [PyTorch installation guide](https://pytorch.org/get-started/locally/).
 
 Run setup.bat on Windows or bash setup.sh on Linux/macOS from this directory.
 Setup checks Python and required files, creates .venv, installs requirements.txt
@@ -85,15 +95,102 @@ Bundle filenames identify the split and source. Training, validation and held-ou
 originate from train_FD001. Official test originates from test_FD001. Engine IDs
 are unique within their source. Generated artifacts are excluded from Git.
 
-## Training and application
+## Training
 
-Training will use train_xgboost.py and train_lstm.py after implementation. Saved
-models, preprocessing and evaluation results will support independent dashboard
-navigation.
+Run preparation once before training. Training verifies the prepared train and
+validation bundles against their source histories, split and scaler. It reads
+only these two input bundles. Both scripts share the same preparation artifacts.
+
+Windows commands for configuration validation and training are shown below.
+
+    .venv\Scripts\python.exe train_xgboost.py --check-only
+    .venv\Scripts\python.exe train_lstm.py --check-only
+    .venv\Scripts\python.exe train_xgboost.py --run-name baseline
+    .venv\Scripts\python.exe train_lstm.py --run-name baseline
+
+Linux/macOS use .venv/bin/python in place of the Windows interpreter path.
+Each training command processes H=20, 30 and 50 by default. The --horizons option
+accepts a subset, for example --horizons 50. The --check-only option verifies
+configuration and inputs without fitting or writing model artifacts.
+
+Starting defaults in config.py are configurable through --help.
+
+- XGBoost uses binary:logistic, histogram trees, depth 3, 300 estimators and
+  learning rate 0.05. Validation log loss controls early stopping.
+- LSTM uses one recurrent layer with 32 hidden units and a linear logit output,
+  BCEWithLogitsLoss, Adam, learning rate 0.001, batch size 128 and up to 50 epochs.
+  Gradient norms are clipped at 5.0.
+- Patience is 10 and training seed is 42. CPU execution uses two threads.
+- Class weighting defaults to none. With --class-weight balanced, the positive
+  weight is the negative/positive ratio computed exclusively from training labels.
+- LSTM uses unweighted validation log loss for checkpoint selection. The checkpoint
+  with the lowest observed validation loss is restored before threshold selection.
+  --min-delta controls the improvement needed to reset early-stopping patience.
+- XGBoost predictions automatically use best_iteration from validation early
+  stopping, including after model reload.
+
+Hyperparameters can be varied using separate run names and compared on validation.
+Seeds and deterministic PyTorch algorithms support repeatability on the same
+software and device. Cross-platform numerical identity is not guaranteed, as
+described in the [PyTorch reproducibility documentation](https://docs.pytorch.org/docs/2.10/notes/randomness.html).
+
+## Threshold policies
+
+Each model stores a baseline threshold of 0.5 and a validation_fpr policy.
+The latter maximizes validation recall subject to FPR <= --fpr-budget (default
+0.05). Ties prefer the higher threshold. Threshold candidates are distinct
+validation scores plus an explicit all-negative cutoff just above 1.0.
+A score equal to its threshold is positive. The all-negative policy can be
+selected when no useful detection meets the budget. Undefined precision is null.
+
+Threshold metadata records the achieved validation confusion counts, recall,
+precision, F1 and FPR. These thresholds are frozen for later evaluation.
+Validation performance is distinct from independent held-out results.
+
+## Model artifacts and inference
+
+Artifacts are saved under models/<run-name>/<model>/h<horizon>/.
+
+- model.json contains the XGBoost classifier, or model.pt contains LSTM weights.
+- metadata.json contains architecture/parameters, preprocessing, split provenance,
+  input hashes, software versions, selected checkpoint, training time and thresholds.
+- training_logs.csv records training and validation losses for each iteration
+  or epoch. LSTM logs also include per-epoch timing.
+- validation_predictions.npz records engine IDs, cycles, labels and scores.
+
+training_seconds measures fitting and checkpoint selection. Input reconstruction,
+threshold selection, serialization and reload verification are outside that timer.
+
+The run-level run.json binds both model families to the same input artifacts,
+training seed and FPR budget. An existing horizon is protected against overwrite.
+Additional horizons can be trained into the same compatible run. A failed horizon
+leaves completed horizons available and publishes no partial horizon directory.
+A run lock prevents concurrent writes. An interrupted process may leave the lock
+for inspection. A different run name starts an independent experiment.
+
+SavedPredictor in modeling.py loads a horizon directory and verifies its model
+checksum. predict_inputs accepts already-prepared model arrays.
+predict_sensor_windows accepts raw retained-sensor windows shaped [N, W, F] and
+the exact ordered sensor names. It reconstructs features or standardized sequences
+using the saved metadata and returns scores, classes, threshold and horizon.
+Target labels and RUL are outside this inference interface.
+
+Example using a saved LSTM artifact from the source directory:
+
+    from modeling import SavedPredictor
+    predictor = SavedPredictor("models/baseline/lstm/h50")
+    result = predictor.predict_sensor_windows(raw_windows, sensor_names,
+                                              policy="validation_fpr")
+
+Model bundles are self-contained for inference. Training logs are stored beside
+each model to preserve independent runs. All generated model artifacts remain
+excluded from Git.
+
+## Application
 
 run.bat and bash run.sh use .venv and launch Streamlit through the application
 launcher when dashboard support is available. The current release reports that
-support is unavailable. It does not perform training during launch.
+support is unavailable. Dashboard development follows training and evaluation.
 
 ## Project structure
 
@@ -104,21 +201,32 @@ support is unavailable. It does not perform training during launch.
 - setup_project.py implements portable environment checks, setup and launch.
 - setup.bat and setup.sh install the environment.
 - run.bat and run.sh provide application launchers.
-- train_xgboost.py and train_lstm.py reserve training entry points.
+- train_xgboost.py and train_lstm.py implement training commands.
+- training_common.py validates inputs, selects thresholds and manages artifacts.
+- lstm_training.py implements the LSTM training loop and checkpoint selection.
+- modeling.py defines the LSTM architecture and saved-model inference.
 - evaluate.py and app.py reserve evaluation and dashboard entry points.
 - tests/ contains preparation invariant checks.
 - models/ and results/ contain generated artifacts.
 
 ## Validation
 
-Verified on Windows with CPython 3.14.4 in a newly created environment.
-NumPy 2.3.5 installation, repeated setup, preparation and eight automated tests
-passed. The launcher's unavailable-dashboard error was checked. Linux and macOS
-scripts have not been executed on their target operating systems. Training and
-dashboard validation depend on the subsequent implementations.
+Verified on Windows with CPython 3.14.4, including installation from requirements.txt
+into a separate clean virtual environment. All 17 automated tests passed in both
+the project environment and the clean environment. All six saved smoke-test models
+also reproduced their validation scores when loaded in the clean environment.
+Preparation produces 13,077 training,
+2,875 validation, 2,779 held-out and 11,196 official test windows. Each window
+has 15 sensors and produces 90 XGBoost features.
 
-The baseline produces 13,077 training windows, 2,875 validation windows, 2,779
-held-out windows and 11,196 official test windows. Each window has 15 sensors,
-giving 90 XGBoost features. Tests cover reference statistics, labels, engine
-isolation, causal inputs, train-only normalization, malformed data, test RUL and
-artifact roundtrips.
+A short stage2-smoke run trained all six classifiers on the complete training
+partition with eight XGBoost estimators and two LSTM epochs per horizon.
+Every model was saved, reloaded and checked for matching validation scores.
+These runs verify execution and serialization. Independent performance evaluation
+is pending. Held-out and official test predictions were not generated by training.
+
+Automated checks cover data preparation, threshold optimality and ties, invalid
+inputs, split isolation, preprocessing consistency, transactional artifact writes,
+checkpoint restoration, deterministic LSTM training and inference roundtrips.
+Linux/macOS installation and runtime execution remain unverified on those systems.
+The dashboard is pending implementation.
