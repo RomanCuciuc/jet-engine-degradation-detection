@@ -9,13 +9,17 @@ remaining useful life is at most 20, 30 or 50 cycles.
 Data preparation validates FD001, splits histories by engine, fits preprocessing
 on training engines and saves aligned inputs. XGBoost and LSTM training, validation
 threshold selection, model persistence and inference are implemented for all three
-horizons. Full held-out evaluation and the Streamlit interface are subsequent
-components. Short validation runs verify the training implementation.
+horizons. Frozen-model evaluation exports cycle predictions, classification metrics,
+engine warning events and paired comparisons for complete held-out and truncated
+official test histories. A basic Streamlit dashboard explores these saved results.
+Short verification runs are explicitly separated from research experiments.
 
 ## System requirements and installation
 
 Use standard 64-bit CPython 3.14 with pip and venv. Core dependencies are
-NumPy 2.3.5, XGBoost 3.2.0, scikit-learn 1.8.0 and PyTorch 2.10.0. These and their
+NumPy 2.3.5, XGBoost 3.2.0, scikit-learn 1.8.0, PyTorch 2.10.0,
+[Streamlit 1.56.0](https://pypi.org/project/streamlit/1.56.0/) and
+[pandas 2.3.3](https://pypi.org/project/pandas/2.3.3/). These and their
 shared runtime dependencies are pinned in requirements.txt. Execution uses CPU.
 Initial installation requires access to PyPI. Platform-specific dependencies
 selected by binary wheels are recorded by the installed environment.
@@ -186,11 +190,83 @@ Model bundles are self-contained for inference. Training logs are stored beside
 each model to preserve independent runs. All generated model artifacts remain
 excluded from Git.
 
+## Evaluation
+
+Evaluation requires all six saved models in one run. It loads frozen weights and
+validation thresholds without training or tuning on evaluation data.
+
+    .venv\Scripts\python.exe evaluate.py --run-name baseline --run-kind experiment
+
+The default run kind is verification. A short execution check uses separate artifacts:
+
+    .venv\Scripts\python.exe train_xgboost.py --run-name stage2-smoke --estimators 8
+    .venv\Scripts\python.exe train_lstm.py --run-name stage2-smoke --epochs 2
+    .venv\Scripts\python.exe evaluate.py --run-name stage2-smoke --run-kind verification
+
+The two training commands create smoke artifacts when absent. Existing saved smoke
+models can be evaluated directly; training does not overwrite an existing horizon.
+
+Outputs are stored in results/evaluations/<run-name>/. Existing output is protected
+against overwrite; --output-dir selects a different destination. Each CSV includes
+run_name, run_kind, source and split. Smoke runs cannot be marked as experiments.
+Verification outputs are not evidence for final research conclusions.
+
+- predictions.csv contains actual scores, frozen thresholds, decisions and separate
+  retrospective ground truth at each eligible window endpoint.
+- metrics.csv contains confusion counts, precision, recall, F1, FPR, accuracy,
+  class/window/engine counts, detection coverage, misses, raw and valid lead-time
+  summaries, premature-alarm incidence and timing.
+- engine_metrics.csv contains first warnings, first valid pre-failure warnings,
+  raw/valid lead times, premature warnings, observed opportunity and censoring.
+- paired_metrics.csv contains per-engine results for both models and LSTM minus
+  XGBoost lead-time differences only when both detect. Outcomes distinguish earlier,
+  tied, one-model-only and neither-model detections.
+- evaluation_config.json contains the run kind, dataset identities, saved model
+  metadata, evaluation environment, timing scope and SHA-256 hashes of result files.
+
+Both policies evaluate identical scores. A single score >= threshold is a warning;
+no persistence rule is applied. First valid warnings require 0 < RUL <= H.
+Failure-only warnings contribute to classification but are missed advance warnings.
+Missing alarms and undefined ratios are empty CSV fields, not fabricated zeroes.
+Mean/median valid lead time use detected_engines as their denominator; raw lead
+times use raw_warning_engines. Premature incidence uses all evaluated engines.
+
+Held-out complete histories supply full-lifecycle coverage and misses. Official
+test classification uses observed windows only. Its absent warnings remain
+censored, with full-lifecycle coverage/misses empty. observed_opportunity_engines
+reports the engines whose eligible observations enter the pre-failure warning
+region. Its lead times describe observed warnings only and remain separate from
+complete-history statistics.
+
+CPU inference timing excludes loading and uses two threads and batches of 128 for
+LSTM. Shared preparation time includes both input representations, labels and window
+construction; preparation_and_inference_seconds is that shared cost plus the given
+model's inference. It is not a separately optimized single-model pipeline benchmark.
+
 ## Application
 
-run.bat and bash run.sh use .venv and launch Streamlit through the application
-launcher when dashboard support is available. The current release reports that
-support is unavailable. Dashboard development follows training and evaluation.
+run.bat on Windows or bash run.sh on Linux/macOS launches the local Streamlit app
+using .venv. The app reads results/evaluations/*/evaluation_config.json and verifies
+result and dataset checksums. No fitting runs on launch or navigation. Without
+evaluation artifacts it displays prepared input inspection, with no model scores.
+
+The four dashboard blocks are Engine Monitoring, Overall Performance, Warning
+Horizon Analysis and Engine-by-Engine Comparison. Select a saved run, partition,
+engine, horizon, threshold policy and observed cycle. Input tables show raw sensor
+windows, named XGBoost features and standardized LSTM sequences with cycle labels.
+Decisions, scores and thresholds are displayed alongside a separate ground-truth
+panel. The score percentage refers to the Warning class, not real-aircraft risk.
+
+Replay reveals scores and alarm events only through the selected cycle. Full
+retrospective mode shows the observed trajectory. Warning-region shading and
+failure annotations are retrospective in both modes. Official test curves stop at
+their observations even when inferred failure is later. Aggregate tables always
+describe the full selected evaluation partition, not the replay prefix.
+
+The interface provides confusion matrices, horizon comparisons and sortable paired
+engine results. Verification runs display a persistent warning. This is the basic
+analysis interface; publication-quality exported figures and final output styling
+are not implemented in this release.
 
 ## Project structure
 
@@ -205,16 +281,17 @@ support is unavailable. Dashboard development follows training and evaluation.
 - training_common.py validates inputs, selects thresholds and manages artifacts.
 - lstm_training.py implements the LSTM training loop and checkpoint selection.
 - modeling.py defines the LSTM architecture and saved-model inference.
-- evaluate.py and app.py reserve evaluation and dashboard entry points.
-- tests/ contains preparation invariant checks.
+- evaluate.py evaluates frozen models and saves result artifacts.
+- app.py displays model inputs, replay and evaluation comparisons.
+- tests/ contains preparation, training, evaluation and dashboard checks.
 - models/ and results/ contain generated artifacts.
 
 ## Validation
 
-Verified on Windows with CPython 3.14.4, including installation from requirements.txt
-into a separate clean virtual environment. All 17 automated tests passed in both
-the project environment and the clean environment. All six saved smoke-test models
-also reproduced their validation scores when loaded in the clean environment.
+Verified on Windows with CPython 3.14.4. Installation, tests and dashboard execution
+are checked in the project environment and a separate clean virtual environment.
+All 24 tests passed in both environments, including the saved-run integration
+checks. The local Streamlit server also passed HTTP page and health checks.
 Preparation produces 13,077 training,
 2,875 validation, 2,779 held-out and 11,196 official test windows. Each window
 has 15 sensors and produces 90 XGBoost features.
@@ -222,11 +299,18 @@ has 15 sensors and produces 90 XGBoost features.
 A short stage2-smoke run trained all six classifiers on the complete training
 partition with eight XGBoost estimators and two LSTM epochs per horizon.
 Every model was saved, reloaded and checked for matching validation scores.
-These runs verify execution and serialization. Independent performance evaluation
-is pending. Held-out and official test predictions were not generated by training.
+These runs verify execution and serialization. Their saved-model evaluation covers
+2,779 held-out and 11,196 official test windows, with 24 aggregate result rows
+(two models, three horizons, two policies and two partitions). These are verification
+results, not final research findings. Training does not generate these predictions.
 
 Automated checks cover data preparation, threshold optimality and ties, invalid
 inputs, split isolation, preprocessing consistency, transactional artifact writes,
 checkpoint restoration, deterministic LSTM training and inference roundtrips.
+Evaluation checks include inclusive boundaries, premature/failure-only warnings,
+censoring, independent confusion-count reconstruction, frozen policy scores and
+artifact hashes. Streamlit AppTest covers empty-artifact startup and navigation
+across cycle, policy, horizon and partition, including replay visibility.
+Saved-run integration checks are skipped when stage2-smoke model/evaluation artifacts
+are absent; these generated artifacts are not included in Git.
 Linux/macOS installation and runtime execution remain unverified on those systems.
-The dashboard is pending implementation.

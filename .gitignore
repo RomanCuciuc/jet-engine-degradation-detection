@@ -10,6 +10,7 @@ __pycache__/
 htmlcov/
 
 # Machine-local configuration
+.idea/
 .env
 .env.*
 !.env.example

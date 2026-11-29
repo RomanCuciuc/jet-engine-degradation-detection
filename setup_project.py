@@ -19,6 +19,7 @@ def check():
                  "config.py",
                  "preprocessing.py",
                  "app.py",
+                 "evaluate.py",
                  "train_xgboost.py",
                  "train_lstm.py",
                  "modeling.py",
@@ -44,7 +45,7 @@ def main():
         check()
         if args.run:
             if importlib.util.find_spec("streamlit") is None:
-                raise RuntimeError("Dashboard support is not available in this release.")
+                raise RuntimeError("Streamlit is missing. Run setup.bat or bash setup.sh first.")
             subprocess.run([sys.executable, "-m", "streamlit", "run", str(ROOT / "app.py")], cwd=ROOT, check=True)
         elif not args.check:
             environment = ROOT / ".venv"
@@ -61,9 +62,10 @@ def main():
             subprocess.run([str(interpreter), "-m", "pip", "check"], check=True)
 
             subprocess.run([str(interpreter), "-c",
-                            "import numpy, xgboost, sklearn, torch; "
+                            "import numpy, xgboost, sklearn, torch, streamlit, pandas; "
                             "print('NumPy', numpy.__version__, 'XGBoost', xgboost.__version__, "
-                            "'scikit-learn', sklearn.__version__, 'PyTorch', torch.__version__)"],
+                            "'scikit-learn', sklearn.__version__, 'PyTorch', torch.__version__, "
+                            "'Streamlit', streamlit.__version__, 'pandas', pandas.__version__)"],
                            check=True)
 
             print("Setup complete. Run preprocessing.py with the .venv Python interpreter.")
