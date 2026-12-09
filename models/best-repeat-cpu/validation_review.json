@@ -1,0 +1,67 @@
+{
+  "models": [
+    {
+      "model": "xgboost",
+      "horizon": 20,
+      "reference": "models/baseline-cpu/xgboost/h20",
+      "log_loss": 0.04882590063816442,
+      "best_step": 156,
+      "training_steps": 166,
+      "training_seconds": 0.8803911000723019,
+      "exact_reference_prediction_match": true
+    },
+    {
+      "model": "lstm",
+      "horizon": 20,
+      "reference": "models/experiments/lstm-plateau-lr/scheduled/lstm/h20",
+      "log_loss": 0.04730015205332705,
+      "best_step": 25,
+      "training_steps": 35,
+      "training_seconds": 28.586518600001,
+      "exact_reference_prediction_match": true
+    },
+    {
+      "model": "xgboost",
+      "horizon": 30,
+      "reference": "models/experiments/xgb-diagnostic-lambda3/lambda3/xgboost/h30",
+      "log_loss": 0.07201493871953979,
+      "best_step": 385,
+      "training_steps": 395,
+      "training_seconds": 1.5437150000361726,
+      "exact_reference_prediction_match": true
+    },
+    {
+      "model": "lstm",
+      "horizon": 30,
+      "reference": "models/baseline-cpu/lstm/h30",
+      "log_loss": 0.07144446851759464,
+      "best_step": 4,
+      "training_steps": 14,
+      "training_seconds": 11.820340300095268,
+      "exact_reference_prediction_match": true
+    },
+    {
+      "model": "xgboost",
+      "horizon": 50,
+      "reference": "models/experiments/xgb-diagnostic-lambda3/lambda3/xgboost/h50",
+      "log_loss": 0.11310305004135841,
+      "best_step": 194,
+      "training_steps": 204,
+      "training_seconds": 0.8323208999354392,
+      "exact_reference_prediction_match": true
+    },
+    {
+      "model": "lstm",
+      "horizon": 50,
+      "reference": "models/experiments/lstm-plateau-lr/scheduled/lstm/h50",
+      "log_loss": 0.11893978135127947,
+      "best_step": 20,
+      "training_steps": 30,
+      "training_seconds": 24.556250300025567,
+      "exact_reference_prediction_match": true
+    }
+  ],
+  "prior_artifacts_unchanged": true,
+  "main_code_unchanged": true,
+  "independent_evaluation": false
+}

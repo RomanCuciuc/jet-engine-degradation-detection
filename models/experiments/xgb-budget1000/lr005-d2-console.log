@@ -1,0 +1,3 @@
+Saved XGBoost H=20 to models\experiments\xgb-budget1000\lr005-d2\xgboost\h20
+Saved XGBoost H=30 to models\experiments\xgb-budget1000\lr005-d2\xgboost\h30
+Saved XGBoost H=50 to models\experiments\xgb-budget1000\lr005-d2\xgboost\h50

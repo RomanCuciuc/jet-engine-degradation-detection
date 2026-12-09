@@ -1,0 +1,86 @@
+[
+  {
+    "horizon": 20,
+    "reference_path": "models/experiments/xgb-budget1000/lr005-d3/xgboost/h20",
+    "train_log_loss": 0.019893746582289457,
+    "train_metrics": {
+      "threshold": 0.5,
+      "tp": 1436,
+      "fp": 19,
+      "tn": 11588,
+      "fn": 34,
+      "recall": 0.9768707482993197,
+      "fpr": 0.0016369432239166021,
+      "precision": 0.9869415807560138,
+      "f1": 0.9818803418803419
+    },
+    "validation_log_loss": 0.04882590063816442,
+    "validation_metrics": {
+      "threshold": 0.5,
+      "tp": 276,
+      "fp": 27,
+      "tn": 2533,
+      "fn": 39,
+      "recall": 0.8761904761904762,
+      "fpr": 0.010546875,
+      "precision": 0.9108910891089109,
+      "f1": 0.8932038834951457
+    }
+  },
+  {
+    "horizon": 30,
+    "reference_path": "models/experiments/xgb-budget1000/lr003-d2/xgboost/h30",
+    "train_log_loss": 0.043849427182479056,
+    "train_metrics": {
+      "threshold": 0.5,
+      "tp": 2056,
+      "fp": 51,
+      "tn": 10856,
+      "fn": 114,
+      "recall": 0.9474654377880184,
+      "fpr": 0.00467589621344091,
+      "precision": 0.9757949691504508,
+      "f1": 0.961421557166238
+    },
+    "validation_log_loss": 0.0722980747436959,
+    "validation_metrics": {
+      "threshold": 0.5,
+      "tp": 409,
+      "fp": 35,
+      "tn": 2375,
+      "fn": 56,
+      "recall": 0.8795698924731182,
+      "fpr": 0.014522821576763486,
+      "precision": 0.9211711711711712,
+      "f1": 0.8998899889988999
+    }
+  },
+  {
+    "horizon": 50,
+    "reference_path": "models/experiments/xgb-budget1000/lr005-d2/xgboost/h50",
+    "train_log_loss": 0.08893508959111068,
+    "train_metrics": {
+      "threshold": 0.5,
+      "tp": 3306,
+      "fp": 119,
+      "tn": 9388,
+      "fn": 264,
+      "recall": 0.9260504201680673,
+      "fpr": 0.012517092668560008,
+      "precision": 0.9652554744525548,
+      "f1": 0.9452466047176554
+    },
+    "validation_log_loss": 0.1137024433412533,
+    "validation_metrics": {
+      "threshold": 0.5,
+      "tp": 660,
+      "fp": 35,
+      "tn": 2075,
+      "fn": 105,
+      "recall": 0.8627450980392157,
+      "fpr": 0.016587677725118485,
+      "precision": 0.9496402877697842,
+      "f1": 0.9041095890410958
+    }
+  }
+]

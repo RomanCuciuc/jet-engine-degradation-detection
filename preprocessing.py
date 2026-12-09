@@ -15,15 +15,21 @@ from config import (
 
 
 def load_trajectories(path):
+
     rows = np.loadtxt(path, dtype=np.float64, ndmin=2)
+
     if rows.shape[1] != 26 or not np.isfinite(rows).all():
         raise ValueError(f"{path.name}: expected 26 finite numeric columns")
+
     if not np.equal(rows[:, :2], np.floor(rows[:, :2])).all():
         raise ValueError(f"{path.name}: engine IDs and cycles must be integers")
+
     rows = rows[np.lexsort((rows[:, 1], rows[:, 0]))]
     ids = np.unique(rows[:, 0]).astype(int)
+
     if not np.array_equal(ids, np.arange(1, 101)):
         raise ValueError(f"{path.name}: expected engine IDs 1 through 100")
+
     for engine in ids:
         cycles = rows[rows[:, 0] == engine, 1]
         if not np.array_equal(cycles, np.arange(1, len(cycles) + 1)):
@@ -34,23 +40,33 @@ def load_trajectories(path):
 def remaining_life(rows, final_rul=None):
     rul = np.empty(len(rows), dtype=np.int64)
     ids = np.unique(rows[:, 0]).astype(int)
+
     if final_rul is not None:
         if final_rul.shape != (len(ids),) or not np.isfinite(final_rul).all():
             raise ValueError("Expected one finite final RUL per test engine")
         if (final_rul < 0).any() or not np.equal(final_rul, np.floor(final_rul)).all():
             raise ValueError("Final RUL must contain nonnegative integers")
+
+
     for index, engine in enumerate(ids):
         mask = rows[:, 0] == engine
         failure = rows[mask, 1].max()
+
         if final_rul is not None:
             failure += final_rul[index]
         rul[mask] = (failure - rows[mask, 1]).astype(int)
+
     return rul
 
 
 def split_engines(seed=SEED):
     ids = np.random.default_rng(seed).permutation(np.arange(1, 101))
     boundary = TRAIN_ENGINES + VALIDATION_ENGINES
+    #return {
+    #    "train": sorted(ids[:TRAIN_ENGINES].tolist()),
+    #    "validation": sorted(ids[TRAIN_ENGINES:boundary].tolist()),
+    #    "official_test": sorted(ids[OFFICAL_TS:].tolist()),
+    #}
     return {
         "train": sorted(ids[:TRAIN_ENGINES].tolist()),
         "validation": sorted(ids[TRAIN_ENGINES:boundary].tolist()),
@@ -61,9 +77,12 @@ def split_engines(seed=SEED):
 def fit_preprocessing(training_rows):
     sensors = training_rows[:, 5:]
     retained = np.flatnonzero(np.ptp(sensors, axis=0) > 0) + 5
+
     if not len(retained):
         raise ValueError("No variable sensor channels")
+
     values = training_rows[:, retained]
+
     return {
         "column_indices": retained.tolist(),
         "sensors": [COLUMNS[i] for i in retained],
@@ -79,11 +98,16 @@ def fit_preprocessing(training_rows):
 
 def window_features(windows):
     width = windows.shape[1]
+
     if width < 2:
         raise ValueError("At least two cycles are required for trend and rate")
+
     positions = np.arange(width, dtype=float)
     positions -= positions.mean()
+
     slope = np.einsum("nwf,w->nf", windows, positions) / (positions @ positions)
+    #positions /= positions.std()
+
     summaries = (
         windows.mean(axis=1), windows.std(axis=1, ddof=0),
         windows.min(axis=1), windows.max(axis=1), slope,
@@ -95,20 +119,27 @@ def window_features(windows):
 def prepare_windows(rows, rul, metadata, width=WINDOW):
     if width < 2:
         raise ValueError("Window length must be at least two")
+
     indices = metadata["column_indices"]
     windows, endpoints = [], []
+
     for engine in np.unique(rows[:, 0]):
         positions = np.flatnonzero(rows[:, 0] == engine)
+
         for offset in range(width - 1, len(positions)):
             selected = positions[offset - width + 1:offset + 1]
             windows.append(rows[selected][:, indices])
             endpoints.append(positions[offset])
+
     if not windows:
         raise ValueError("No complete input windows")
+
     raw = np.asarray(windows)
     endpoints = np.asarray(endpoints)
+
     sequence = ((raw - np.asarray(metadata["mean"])) / np.asarray(metadata["scale"]))
     end_rul = rul[endpoints]
+
     return {
         "xgboost": window_features(raw).astype(np.float32),
         "lstm": sequence.astype(np.float32),
@@ -156,24 +187,32 @@ def prepare(data_dir=DATA_DIR, output_dir=RESULTS_DIR, width=WINDOW, seed=SEED):
     data_dir, output_dir = Path(data_dir), Path(output_dir)
     train = load_trajectories(data_dir / "train_FD001.txt")
     test = load_trajectories(data_dir / "test_FD001.txt")
+
     if len(train) != 20631 or len(test) != 13096:
         raise ValueError("FD001 record counts differ from the supplied reference")
+
     final_rul = np.loadtxt(data_dir / "RUL_FD001.txt", ndmin=1)
     train_rul = remaining_life(train)
     test_rul = remaining_life(test, final_rul)
     statistics = reference_checks(train, train_rul)
+
     splits = split_engines(seed)
+
     metadata = fit_preprocessing(train[np.isin(train[:, 0], splits["train"])])
     partitions = {}
+
     for name, ids in splits.items():
         mask = np.isin(train[:, 0], ids)
         partitions[name] = (train[mask], train_rul[mask], "train_FD001")
+
     partitions["official_test"] = (test, test_rul, "test_FD001")
     # Build and validate every partition before writing the output artifacts.
     prepared = {name: prepare_windows(rows, rul, metadata, width)
                 for name, (rows, rul, _) in partitions.items()}
+
     audit = {"files": {}, "reference_statistics": statistics,
              "retained_sensors": metadata["sensors"]}
+
     for filename in ("train_FD001.txt", "test_FD001.txt", "RUL_FD001.txt"):
         audit["files"][filename] = {
             "sha256": hashlib.sha256((data_dir / filename).read_bytes()).hexdigest()
@@ -187,9 +226,9 @@ def prepare(data_dir=DATA_DIR, output_dir=RESULTS_DIR, width=WINDOW, seed=SEED):
             maximum_length=max(lengths),
             constant_columns=[COLUMNS[i] for i in range(26) if np.ptp(rows[:, i]) == 0],
         )
-    audit["files"]["RUL_FD001.txt"].update(
-        values=len(final_rul), minimum=int(final_rul.min()), maximum=int(final_rul.max()))
+    audit["files"]["RUL_FD001.txt"].update(values=len(final_rul), minimum=int(final_rul.min()), maximum=int(final_rul.max()))
     output_dir.mkdir(parents=True, exist_ok=True)
+
     save_json(output_dir / "splits.json", {"seed": seed, **splits})
     save_json(output_dir / "preprocessing.json", metadata)
     save_json(output_dir / "data_audit.json", audit)
@@ -201,13 +240,15 @@ def prepare(data_dir=DATA_DIR, output_dir=RESULTS_DIR, width=WINDOW, seed=SEED):
         "label_rule": "RUL <= horizon", "split_algorithm": "numpy default_rng permutation",
         "artifact_stage": "data_preparation", "dataset_files": audit["files"],
     })
+
     with (output_dir / "class_balance.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream)
-        writer.writerow(["source", "split", "population", "horizon", "normal", "warning",
-                         "total", "warning_proportion"])
+        writer.writerow(["source", "split", "population", "horizon", "normal", "warning", "total", "warning_proportion"])
+
         for name, (rows, rul, source) in partitions.items():
             bundle = prepared[name]
             np.savez_compressed(output_dir / f"windows_{name}.npz", **bundle)
+
             for population, values in (("original_rows", rul), ("window_endpoints", bundle["rul"])):
                 for horizon in HORIZONS:
                     positive = int((values <= horizon).sum())
@@ -223,7 +264,9 @@ def main():
     parser.add_argument("--output-dir", type=Path, default=RESULTS_DIR)
     parser.add_argument("--window", type=int, default=WINDOW)
     parser.add_argument("--seed", type=int, default=SEED)
+
     args = parser.parse_args()
+
     try:
         prepare(args.data_dir, args.output_dir, args.window, args.seed)
     except (OSError, ValueError) as error:

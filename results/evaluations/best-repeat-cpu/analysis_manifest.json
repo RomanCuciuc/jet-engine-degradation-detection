@@ -1,0 +1,14 @@
+{
+  "frozen_manifest_sha256": "edbbd6e96b82ac4ff154ae488c746c2e1302b601e6158572452eb1a918104bcb",
+  "files": {
+    "engine_metrics.csv": "5c73596e4dffe3a1c65f7544cc5a78230581107d6f7fd2062b07277a15bcb850",
+    "evaluation_config.json": "6f8104aabbbe0a615aeb03f20da6f3eec7405cbb5e55853ba3664783918f85bc",
+    "metrics.csv": "81744d1cc194d958779d638e5acac6332a17a52ebeca95c92b035e226cdb65aa",
+    "paired_metrics.csv": "25713c969b43bcdf8fdda3f3ba9006d24cf31d70eb60931272198eb7da52092e",
+    "paired_summary.json": "caf7880d04efa6497830f0bdbd3a6ed98372e0087331918841d401f9fce43dc3",
+    "predictions.csv": "b644f3522c6b697f2835e93d91c4a8039a6f4df9b7876af105df1b4acc4e6517",
+    "research_summary.md": "3f770169360a45a3e92d04c964238489544d0d0ffcbb62fce9fafc362bd7fa5d",
+    "verification.json": "7781c06016b8834993c6bdc7cb9b567c8cf0208f15470b17a968a6a0dd1874eb",
+    "verify_results.py": "54f2b2f10857986ecf9a7f0311b83892abc497dc2f6c13d91f131635351ae9b4"
+  }
+}

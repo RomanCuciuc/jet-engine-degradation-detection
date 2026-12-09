@@ -1,0 +1,36 @@
+{
+  "models_verified": 12,
+  "previous_artifacts_unchanged": true,
+  "code_unchanged": true,
+  "old_learning_history_prefix_exact": true,
+  "reload_predictions_verified": true,
+  "thresholds_and_confusion_counts_verified": true,
+  "held_out_evaluated": false,
+  "official_test_evaluated": false,
+  "selection": [
+    {
+      "horizon": 20,
+      "previous_selected_loss": 0.04882590063816442,
+      "best_experiment_run": "lr005-d3",
+      "best_experiment_loss": 0.04882590063816442,
+      "improves_previous_selection": false,
+      "retained_candidate_path": "models\\selected-repeat-cpu\\xgboost\\h20"
+    },
+    {
+      "horizon": 30,
+      "previous_selected_loss": 0.07236997397819181,
+      "best_experiment_run": "lr003-d2",
+      "best_experiment_loss": 0.0722980747436959,
+      "improves_previous_selection": true,
+      "retained_candidate_path": "models\\experiments\\xgb-budget1000\\lr003-d2\\xgboost\\h30"
+    },
+    {
+      "horizon": 50,
+      "previous_selected_loss": 0.1137024433412533,
+      "best_experiment_run": "lr005-d2",
+      "best_experiment_loss": 0.1137024433412533,
+      "improves_previous_selection": false,
+      "retained_candidate_path": "models\\selected-repeat-cpu\\xgboost\\h50"
+    }
+  ]
+}

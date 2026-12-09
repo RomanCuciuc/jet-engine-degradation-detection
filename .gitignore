@@ -16,9 +16,9 @@ htmlcov/
 !.env.example
 
 # Generated artifacts; preserve the directory scaffold
-/models/**
-!/models/**/
-!/models/**/.gitkeep
-/results/**
-!/results/**/
-!/results/**/.gitkeep
+#/models/**
+#!/models/**/
+#!/models/**/.gitkeep
+#/results/**
+#!/results/**/
+#!/results/**/.gitkeep

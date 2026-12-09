@@ -314,3 +314,61 @@ across cycle, policy, horizon and partition, including replay visibility.
 Saved-run integration checks are skipped when stage2-smoke model/evaluation artifacts
 are absent; these generated artifacts are not included in Git.
 Linux/macOS installation and runtime execution remain unverified on those systems.
+
+## CPU baseline training and validation (December 8, 2026)
+
+Run `baseline-cpu` trained all six models with the baseline settings above, without
+hyperparameter search. The commands were:
+
+    .venv\Scripts\python.exe -B train_xgboost.py --run-name baseline-cpu
+    .venv\Scripts\python.exe -B train_lstm.py --run-name baseline-cpu
+
+Training used 13,077 windows from 70 engines. Validation used 2,875 windows from
+15 separate engines. No held-out or official test evaluation was performed for
+this run. The results below are validation results used for model development,
+including checkpoint and threshold selection, not independent research estimates.
+
+| Model | Horizon | Best step / steps executed | Validation log loss | Precision at 0.5 | Recall at 0.5 | F1 at 0.5 | FPR at 0.5 |
+|---|---:|---|---:|---:|---:|---:|---:|
+| XGBoost | 20 | 156 / 166 rounds | 0.048826 | 0.910891 | 0.876190 | 0.893204 | 0.010547 |
+| XGBoost | 30 | 168 / 178 rounds | 0.072544 | 0.917778 | 0.888172 | 0.902732 | 0.015353 |
+| XGBoost | 50 | 121 / 131 rounds | 0.118031 | 0.949128 | 0.853595 | 0.898830 | 0.016588 |
+| LSTM | 20 | 13 / 23 epochs | 0.047879 | 0.947917 | 0.866667 | 0.905473 | 0.005859 |
+| LSTM | 30 | 4 / 14 epochs | 0.071444 | 0.914847 | 0.901075 | 0.907909 | 0.016183 |
+| LSTM | 50 | 6 / 16 epochs | 0.127819 | 0.925820 | 0.848366 | 0.885402 | 0.024645 |
+
+All models stopped after ten steps without a new validation minimum and retained
+the best checkpoint. XGBoost validation losses largely plateaued near their minima.
+LSTM training losses continued to fall while validation fluctuated or worsened,
+especially at H=50: validation loss rose from 0.127819 at epoch 6 to 0.190640 at
+epoch 16. The saved model is from epoch 6, not the last epoch. This pattern is
+consistent with overfitting after the selected checkpoint.
+
+| Model | Horizon | Validation-selected threshold | Recall | FPR |
+|---|---:|---:|---:|---:|
+| XGBoost | 20 | 0.159285 | 0.996825 | 0.033203 |
+| XGBoost | 30 | 0.143013 | 0.982796 | 0.047718 |
+| XGBoost | 50 | 0.246674 | 0.937255 | 0.049763 |
+| LSTM | 20 | 0.030203 | 0.990476 | 0.042578 |
+| LSTM | 30 | 0.094487 | 0.978495 | 0.048963 |
+| LSTM | 50 | 0.271508 | 0.915033 | 0.047867 |
+
+The selected thresholds meet the 5% validation FPR budget, but their actual FPRs
+are not identical. They do not establish a matched-FPR or independent model
+advantage. Neither threshold policy has been assessed on the independent sets
+for this run. No full-lifecycle lead-time conclusion is drawn from these tables.
+
+All six saved models reproduced their stored validation scores within rtol=1e-6
+and atol=1e-7. Checks verified finite losses, minimum-loss checkpoint selection,
+early stopping, matching provenance, CPU settings and unweighted training.
+Confusion counts and validation log loss were independently recomputed with
+scikit-learn. Both saved threshold policies were rechecked against the validation
+scores. The environment passed pip check.
+
+Per-step learning histories and validation predictions remain in each model
+directory. `models/baseline-cpu/validation_summary.csv` contains both policies,
+loss diagnostics and measured training time. `validation_review.json` records
+the checks and validation-only scope. These generated artifacts are excluded
+from Git together with the model weights. Total recorded fitting/checkpoint time
+was approximately 2.34 seconds for XGBoost and 16.86 seconds for LSTM, excluding
+input validation, threshold selection and serialization.

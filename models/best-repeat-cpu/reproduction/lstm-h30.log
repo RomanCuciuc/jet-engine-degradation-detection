@@ -1,0 +1,15 @@
+Epoch 1: train loss=0.352640, validation loss=0.130310
+Epoch 2: train loss=0.124451, validation loss=0.095498
+Epoch 3: train loss=0.089419, validation loss=0.075409
+Epoch 4: train loss=0.077207, validation loss=0.071444
+Epoch 5: train loss=0.068402, validation loss=0.078547
+Epoch 6: train loss=0.068384, validation loss=0.075777
+Epoch 7: train loss=0.057255, validation loss=0.094782
+Epoch 8: train loss=0.056559, validation loss=0.075732
+Epoch 9: train loss=0.054678, validation loss=0.078191
+Epoch 10: train loss=0.050310, validation loss=0.079406
+Epoch 11: train loss=0.049462, validation loss=0.088227
+Epoch 12: train loss=0.051059, validation loss=0.089614
+Epoch 13: train loss=0.046378, validation loss=0.085453
+Epoch 14: train loss=0.046337, validation loss=0.080849
+saved LSTM H=30 to models\best-repeat-cpu\lstm\h30

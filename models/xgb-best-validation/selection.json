@@ -1,0 +1,271 @@
+{
+  "date": "2026-12-08",
+  "criterion": "Minimum validation log loss among completed non-smoke full-data XGBoost candidates; exact ties resolved by lexicographic source path (earliest baseline retained).",
+  "purpose": "Selected XGBoost working set; no retraining or independent evaluation.",
+  "scope": "XGBoost only; not a complete six-model evaluation bundle.",
+  "candidates": [
+    {
+      "horizon": 20,
+      "path": "models/baseline-cpu/xgboost/h20",
+      "validation_log_loss": 0.04882590063816442
+    },
+    {
+      "horizon": 30,
+      "path": "models/baseline-cpu/xgboost/h30",
+      "validation_log_loss": 0.07254376357343692
+    },
+    {
+      "horizon": 50,
+      "path": "models/baseline-cpu/xgboost/h50",
+      "validation_log_loss": 0.11803120280950988
+    },
+    {
+      "horizon": 20,
+      "path": "models/experiments/xgb-budget1000/lr003-d2/xgboost/h20",
+      "validation_log_loss": 0.04982023500353661
+    },
+    {
+      "horizon": 30,
+      "path": "models/experiments/xgb-budget1000/lr003-d2/xgboost/h30",
+      "validation_log_loss": 0.0722980747436959
+    },
+    {
+      "horizon": 50,
+      "path": "models/experiments/xgb-budget1000/lr003-d2/xgboost/h50",
+      "validation_log_loss": 0.11412779404690133
+    },
+    {
+      "horizon": 20,
+      "path": "models/experiments/xgb-budget1000/lr003-d3/xgboost/h20",
+      "validation_log_loss": 0.04982465575762106
+    },
+    {
+      "horizon": 30,
+      "path": "models/experiments/xgb-budget1000/lr003-d3/xgboost/h30",
+      "validation_log_loss": 0.07236997397819181
+    },
+    {
+      "horizon": 50,
+      "path": "models/experiments/xgb-budget1000/lr003-d3/xgboost/h50",
+      "validation_log_loss": 0.11655048802560886
+    },
+    {
+      "horizon": 20,
+      "path": "models/experiments/xgb-budget1000/lr005-d2/xgboost/h20",
+      "validation_log_loss": 0.04963821895998452
+    },
+    {
+      "horizon": 30,
+      "path": "models/experiments/xgb-budget1000/lr005-d2/xgboost/h30",
+      "validation_log_loss": 0.07257248904957331
+    },
+    {
+      "horizon": 50,
+      "path": "models/experiments/xgb-budget1000/lr005-d2/xgboost/h50",
+      "validation_log_loss": 0.1137024433412533
+    },
+    {
+      "horizon": 20,
+      "path": "models/experiments/xgb-budget1000/lr005-d3/xgboost/h20",
+      "validation_log_loss": 0.04882590063816442
+    },
+    {
+      "horizon": 30,
+      "path": "models/experiments/xgb-budget1000/lr005-d3/xgboost/h30",
+      "validation_log_loss": 0.07254376357343692
+    },
+    {
+      "horizon": 50,
+      "path": "models/experiments/xgb-budget1000/lr005-d3/xgboost/h50",
+      "validation_log_loss": 0.11803120280950988
+    },
+    {
+      "horizon": 20,
+      "path": "models/experiments/xgb-diagnostic-lambda3/lambda3/xgboost/h20",
+      "validation_log_loss": 0.04909400614606104
+    },
+    {
+      "horizon": 30,
+      "path": "models/experiments/xgb-diagnostic-lambda3/lambda3/xgboost/h30",
+      "validation_log_loss": 0.07201493871953979
+    },
+    {
+      "horizon": 50,
+      "path": "models/experiments/xgb-diagnostic-lambda3/lambda3/xgboost/h50",
+      "validation_log_loss": 0.11310305004135841
+    },
+    {
+      "horizon": 20,
+      "path": "models/selected-repeat-cpu/xgboost/h20",
+      "validation_log_loss": 0.04882590063816442
+    },
+    {
+      "horizon": 30,
+      "path": "models/selected-repeat-cpu/xgboost/h30",
+      "validation_log_loss": 0.07236997397819181
+    },
+    {
+      "horizon": 50,
+      "path": "models/selected-repeat-cpu/xgboost/h50",
+      "validation_log_loss": 0.1137024433412533
+    },
+    {
+      "horizon": 20,
+      "path": "models/xgb-lr003-d2/xgboost/h20",
+      "validation_log_loss": 0.050078582550050696
+    },
+    {
+      "horizon": 30,
+      "path": "models/xgb-lr003-d2/xgboost/h30",
+      "validation_log_loss": 0.07390796885955632
+    },
+    {
+      "horizon": 50,
+      "path": "models/xgb-lr003-d2/xgboost/h50",
+      "validation_log_loss": 0.11434259855893027
+    },
+    {
+      "horizon": 20,
+      "path": "models/xgb-lr003-d3/xgboost/h20",
+      "validation_log_loss": 0.04982465575762106
+    },
+    {
+      "horizon": 30,
+      "path": "models/xgb-lr003-d3/xgboost/h30",
+      "validation_log_loss": 0.07236997397819181
+    },
+    {
+      "horizon": 50,
+      "path": "models/xgb-lr003-d3/xgboost/h50",
+      "validation_log_loss": 0.11655048802560886
+    },
+    {
+      "horizon": 20,
+      "path": "models/xgb-lr005-d2/xgboost/h20",
+      "validation_log_loss": 0.04963821895998452
+    },
+    {
+      "horizon": 30,
+      "path": "models/xgb-lr005-d2/xgboost/h30",
+      "validation_log_loss": 0.07257248904957331
+    },
+    {
+      "horizon": 50,
+      "path": "models/xgb-lr005-d2/xgboost/h50",
+      "validation_log_loss": 0.1137024433412533
+    }
+  ],
+  "selected": [
+    {
+      "horizon": 20,
+      "path": "models/baseline-cpu/xgboost/h20",
+      "validation_log_loss": 0.04882590063816442,
+      "selected_path": "models/xgb-best-validation/xgboost/h20",
+      "learning_rate": 0.05,
+      "max_depth": 3,
+      "reg_lambda": 1.0,
+      "best_round": 156,
+      "maximum_rounds": 300,
+      "model_sha256": "a266288903b289a98eb488502bb7d0eb7b6be5a28fa2bbd21338e8c98f45e60d",
+      "thresholds": {
+        "baseline": {
+          "threshold": 0.5,
+          "tp": 276,
+          "fp": 27,
+          "tn": 2533,
+          "fn": 39,
+          "recall": 0.8761904761904762,
+          "fpr": 0.010546875,
+          "precision": 0.9108910891089109,
+          "f1": 0.8932038834951457
+        },
+        "validation_fpr": {
+          "threshold": 0.15928523242473602,
+          "tp": 314,
+          "fp": 85,
+          "tn": 2475,
+          "fn": 1,
+          "recall": 0.9968253968253968,
+          "fpr": 0.033203125,
+          "precision": 0.7869674185463659,
+          "f1": 0.8795518207282913,
+          "fpr_budget": 0.05
+        }
+      }
+    },
+    {
+      "horizon": 30,
+      "path": "models/experiments/xgb-diagnostic-lambda3/lambda3/xgboost/h30",
+      "validation_log_loss": 0.07201493871953979,
+      "selected_path": "models/xgb-best-validation/xgboost/h30",
+      "learning_rate": 0.03,
+      "max_depth": 2,
+      "reg_lambda": 3.0,
+      "best_round": 385,
+      "maximum_rounds": 1000,
+      "model_sha256": "f243e17266e76a6284e876c0bb4adee24e21eb0ab17a2853cee426483de444b3",
+      "thresholds": {
+        "baseline": {
+          "threshold": 0.5,
+          "tp": 409,
+          "fp": 39,
+          "tn": 2371,
+          "fn": 56,
+          "recall": 0.8795698924731182,
+          "fpr": 0.016182572614107885,
+          "precision": 0.9129464285714286,
+          "f1": 0.895947426067908
+        },
+        "validation_fpr": {
+          "threshold": 0.1779119223356247,
+          "tp": 458,
+          "fp": 111,
+          "tn": 2299,
+          "fn": 7,
+          "recall": 0.9849462365591398,
+          "fpr": 0.04605809128630706,
+          "precision": 0.804920913884007,
+          "f1": 0.8858800773694391,
+          "fpr_budget": 0.05
+        }
+      }
+    },
+    {
+      "horizon": 50,
+      "path": "models/experiments/xgb-diagnostic-lambda3/lambda3/xgboost/h50",
+      "validation_log_loss": 0.11310305004135841,
+      "selected_path": "models/xgb-best-validation/xgboost/h50",
+      "learning_rate": 0.05,
+      "max_depth": 2,
+      "reg_lambda": 3.0,
+      "best_round": 194,
+      "maximum_rounds": 1000,
+      "model_sha256": "5496a43f542508fbb04380849771b27af7474ed1731a43d1b10a17fe03838739",
+      "thresholds": {
+        "baseline": {
+          "threshold": 0.5,
+          "tp": 660,
+          "fp": 39,
+          "tn": 2071,
+          "fn": 105,
+          "recall": 0.8627450980392157,
+          "fpr": 0.01848341232227488,
+          "precision": 0.944206008583691,
+          "f1": 0.9016393442622951
+        },
+        "validation_fpr": {
+          "threshold": 0.28661054372787476,
+          "tp": 722,
+          "fp": 101,
+          "tn": 2009,
+          "fn": 43,
+          "recall": 0.9437908496732026,
+          "fpr": 0.047867298578199054,
+          "precision": 0.8772782503037667,
+          "f1": 0.9093198992443325,
+          "fpr_budget": 0.05
+        }
+      }
+    }
+  ]
+}

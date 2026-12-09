@@ -1,0 +1,13 @@
+{
+  "new_models_verified": 18,
+  "reference_models_verified": 6,
+  "paired_prefix_exact": true,
+  "scheduler_replayed": true,
+  "prediction_reload_verified": true,
+  "metrics_verified": true,
+  "prior_artifacts_unchanged": true,
+  "split_seed": 42,
+  "held_out_evaluated": false,
+  "official_test_evaluated": false,
+  "best_seed_selected": false
+}

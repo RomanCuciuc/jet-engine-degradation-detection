@@ -1,0 +1,73 @@
+[
+  {
+    "horizon": 20,
+    "reference": "models/lstm-lr0003-h32/lstm/h20",
+    "candidate": "models/experiments/lstm-plateau-lr/scheduled/lstm/h20",
+    "old_log_loss": 0.047624629986310875,
+    "new_log_loss": 0.04730015205332705,
+    "relative_reduction_percent": 0.6813237878742427,
+    "best_epoch": 25,
+    "epochs": 35,
+    "lr_reduction_epochs": [
+      23,
+      29,
+      33
+    ],
+    "improves": true,
+    "old_precision": 0.9044585987261147,
+    "new_precision": 0.9210526315789473,
+    "old_recall": 0.9015873015873016,
+    "new_recall": 0.8888888888888888,
+    "old_f1": 0.9030206677265501,
+    "new_f1": 0.9046849757673667,
+    "old_fpr": 0.01171875,
+    "new_fpr": 0.009375
+  },
+  {
+    "horizon": 30,
+    "reference": "models/baseline-cpu/lstm/h30",
+    "candidate": "models/experiments/lstm-plateau-lr/scheduled/lstm/h30",
+    "old_log_loss": 0.07144446851759464,
+    "new_log_loss": 0.07144446851759464,
+    "relative_reduction_percent": 0.0,
+    "best_epoch": 4,
+    "epochs": 14,
+    "lr_reduction_epochs": [
+      8,
+      12
+    ],
+    "improves": false,
+    "old_precision": 0.9148471615720524,
+    "new_precision": 0.9148471615720524,
+    "old_recall": 0.9010752688172043,
+    "new_recall": 0.9010752688172043,
+    "old_f1": 0.9079089924160346,
+    "new_f1": 0.9079089924160346,
+    "old_fpr": 0.016182572614107885,
+    "new_fpr": 0.016182572614107885
+  },
+  {
+    "horizon": 50,
+    "reference": "models/lstm-lr0003-h32/lstm/h50",
+    "candidate": "models/experiments/lstm-plateau-lr/scheduled/lstm/h50",
+    "old_log_loss": 0.11941746756600487,
+    "new_log_loss": 0.11893978135127947,
+    "relative_reduction_percent": 0.40001368682631516,
+    "best_epoch": 20,
+    "epochs": 30,
+    "lr_reduction_epochs": [
+      19,
+      24,
+      28
+    ],
+    "improves": true,
+    "old_precision": 0.8785982478097623,
+    "new_precision": 0.900131406044678,
+    "old_recall": 0.9176470588235294,
+    "new_recall": 0.8954248366013072,
+    "old_f1": 0.8976982097186701,
+    "new_f1": 0.8977719528178244,
+    "old_fpr": 0.04597156398104266,
+    "new_fpr": 0.03601895734597156
+  }
+]

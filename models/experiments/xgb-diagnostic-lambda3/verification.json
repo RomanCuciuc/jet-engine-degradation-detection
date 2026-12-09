@@ -1,0 +1,21 @@
+{
+  "models_verified": 3,
+  "previous_artifacts_unchanged": true,
+  "main_code_unchanged": true,
+  "reload_and_thresholds_verified": true,
+  "independent_evaluation": false,
+  "selection": [
+    {
+      "horizon": 20,
+      "retained_candidate": "models/experiments/xgb-budget1000/lr005-d3/xgboost/h20"
+    },
+    {
+      "horizon": 30,
+      "retained_candidate": "models/experiments/xgb-diagnostic-lambda3/lambda3/xgboost/h30"
+    },
+    {
+      "horizon": 50,
+      "retained_candidate": "models/experiments/xgb-diagnostic-lambda3/lambda3/xgboost/h50"
+    }
+  ]
+}

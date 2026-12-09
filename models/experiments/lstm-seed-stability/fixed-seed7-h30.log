@@ -1,0 +1,21 @@
+Epoch 1: train loss=0.324253, validation loss=0.125367
+Epoch 2: train loss=0.122164, validation loss=0.089403
+Epoch 3: train loss=0.092030, validation loss=0.080603
+Epoch 4: train loss=0.080467, validation loss=0.079134
+Epoch 5: train loss=0.068162, validation loss=0.079269
+Epoch 6: train loss=0.058683, validation loss=0.080501
+Epoch 7: train loss=0.055941, validation loss=0.089825
+Epoch 8: train loss=0.053065, validation loss=0.103341
+Epoch 9: train loss=0.051068, validation loss=0.084431
+Epoch 10: train loss=0.045962, validation loss=0.075548
+Epoch 11: train loss=0.045529, validation loss=0.081485
+Epoch 12: train loss=0.044142, validation loss=0.094053
+Epoch 13: train loss=0.041404, validation loss=0.088256
+Epoch 14: train loss=0.040593, validation loss=0.097383
+Epoch 15: train loss=0.037606, validation loss=0.084609
+Epoch 16: train loss=0.037913, validation loss=0.085727
+Epoch 17: train loss=0.037371, validation loss=0.097378
+Epoch 18: train loss=0.035827, validation loss=0.106434
+Epoch 19: train loss=0.032239, validation loss=0.097294
+Epoch 20: train loss=0.032205, validation loss=0.090844
+saved LSTM H=30 to models\experiments\lstm-seed-stability\fixed-seed7\lstm\h30

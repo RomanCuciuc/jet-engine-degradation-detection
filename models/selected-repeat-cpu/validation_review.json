@@ -1,0 +1,78 @@
+{
+  "split": "validation",
+  "independent_evaluation_performed": false,
+  "models": [
+    {
+      "model": "xgboost",
+      "horizon": 20,
+      "best_step": 156,
+      "training_steps": 166,
+      "validation_log_loss": 0.04882590063816442,
+      "train_loss_at_best": 0.01989374636289496,
+      "final_validation_loss": 0.04888853339006639,
+      "training_seconds": 1.0054837999632582,
+      "selected_reference": "baseline-cpu",
+      "exact_prediction_match": true
+    },
+    {
+      "model": "lstm",
+      "horizon": 20,
+      "best_step": 19,
+      "training_steps": 29,
+      "validation_log_loss": 0.047624629986310875,
+      "train_loss_at_best": 0.03721535282642951,
+      "final_validation_loss": 0.049636135557423466,
+      "training_seconds": 23.146114300005138,
+      "selected_reference": "lstm-lr0003-h32",
+      "exact_prediction_match": true
+    },
+    {
+      "model": "xgboost",
+      "horizon": 30,
+      "best_step": 264,
+      "training_steps": 274,
+      "validation_log_loss": 0.07236997397819181,
+      "train_loss_at_best": 0.03190363011262078,
+      "final_validation_loss": 0.07239134507522027,
+      "training_seconds": 1.2471054000779986,
+      "selected_reference": "xgb-lr003-d3",
+      "exact_prediction_match": true
+    },
+    {
+      "model": "lstm",
+      "horizon": 30,
+      "best_step": 4,
+      "training_steps": 14,
+      "validation_log_loss": 0.07144446851759464,
+      "train_loss_at_best": 0.07720700348586748,
+      "final_validation_loss": 0.08084917197408883,
+      "training_seconds": 11.35403899999801,
+      "selected_reference": "baseline-cpu",
+      "exact_prediction_match": true
+    },
+    {
+      "model": "xgboost",
+      "horizon": 50,
+      "best_step": 189,
+      "training_steps": 199,
+      "validation_log_loss": 0.1137024433412533,
+      "train_loss_at_best": 0.08893508947981373,
+      "final_validation_loss": 0.11388369152152344,
+      "training_seconds": 0.8770267999498174,
+      "selected_reference": "xgb-lr005-d2",
+      "exact_prediction_match": true
+    },
+    {
+      "model": "lstm",
+      "horizon": 50,
+      "best_step": 26,
+      "training_steps": 36,
+      "validation_log_loss": 0.11941746756600487,
+      "train_loss_at_best": 0.08379736084511241,
+      "final_validation_loss": 0.14571761354674465,
+      "training_seconds": 29.53233800001908,
+      "selected_reference": "lstm-lr0003-h32",
+      "exact_prediction_match": true
+    }
+  ]
+}

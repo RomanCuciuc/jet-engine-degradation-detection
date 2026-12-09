@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-08",
+  "hypothesis": "Stronger L2 regularization may reduce the observed train-validation generalization gap. This gap is not proof of overfitting.",
+  "change": {
+    "parameter": "reg_lambda",
+    "reference": 1.0,
+    "candidate": 3.0
+  },
+  "selection": "Compare validation log loss per horizon to the frozen reference. Keep reference on ties or degradation. No follow-up search in this experiment.",
+  "references": {
+    "20": "models/experiments/xgb-budget1000/lr005-d3/xgboost/h20",
+    "30": "models/experiments/xgb-budget1000/lr003-d2/xgboost/h30",
+    "50": "models/experiments/xgb-budget1000/lr005-d2/xgboost/h50"
+  },
+  "maximum_rounds": 1000,
+  "patience": 10,
+  "seed": 42,
+  "threads": 2,
+  "git_commit": "cdc41d5a36466db58ab0eaa727424c56b0cd8bc9",
+  "git_status": " M README.md\n",
+  "code_sha256": {
+    "app.py": "63cb1a2d49511339d91a15cc79a14b03f0686c78f5c7c4e2e20b8eef8a89a571",
+    "config.py": "4375ba81fb2a85a00154ddb57cd12fda92110f96c758e4e11e26a2f4f6547564",
+    "evaluate.py": "5fc2ca4a5eeb3b2c83f4eecfee984dedd71a732e78e1a89bfbc8c103e2a371c6",
+    "lstm_training.py": "44bbdd570afe3bc5a2782d72fc2bada97efd97c934ced870cfc02f4b2aeac972",
+    "modeling.py": "a03eb0a88f031199cdebec2ebceec65f9efe71b900e854f0cafbf6941968ce7e",
+    "preprocessing.py": "651518313b01b7c579a2b90e892b6b119475200f3521bb005e0c90df3c1990dd",
+    "setup_project.py": "babe8586e2b6ef076dc1cfc6f4179616ac4846af04cd5f469f3546825dbb9f11",
+    "training_common.py": "8d6bf117bc6ffe86f747882433f288ff32857bab897e7a193390b9b1a77507f8",
+    "train_lstm.py": "2ca5a7dd1d54dc705a272864f86b36f9428957e9fb48fb2a9f1ddeac04998d8d",
+    "train_xgboost.py": "f9f412a3a13b2cfd91c17bb8dcfe9fcdd57b8724f5b72349c0c506026871d546",
+    "requirements.txt": "bf0935fff43b826b558e75d3299c954ed7d49b5477da334a49ffe110ff9aa817"
+  },
+  "command": ".venv/Scripts/python.exe -B models/experiments/xgb-diagnostic-lambda3/run_experiment.py",
+  "held_out_evaluation": false,
+  "official_test_evaluation": false
+}

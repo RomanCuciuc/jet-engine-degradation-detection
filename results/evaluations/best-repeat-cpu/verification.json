@@ -1,0 +1,10 @@
+{
+  "prediction_rows": 167700,
+  "metric_groups": 24,
+  "engine_rows": 1380,
+  "paired_rows": 690,
+  "frozen_models_and_thresholds_unchanged": true,
+  "confusion_metrics_verified": true,
+  "engine_events_verified": true,
+  "paired_results_verified": true
+}

@@ -1,0 +1,27 @@
+{
+  "models_verified": 3,
+  "validation_predictions_reloaded": true,
+  "thresholds_and_confusion_counts_verified": true,
+  "early_stopping_verified": true,
+  "lr_schedule_replayed": true,
+  "history_before_first_lr_change_exact": true,
+  "previous_artifacts_and_main_code_unchanged": true,
+  "independent_evaluation": false,
+  "selection": [
+    {
+      "horizon": 20,
+      "selected_path": "models/experiments/lstm-plateau-lr/scheduled/lstm/h20",
+      "reference_path": "models/lstm-lr0003-h32/lstm/h20"
+    },
+    {
+      "horizon": 30,
+      "selected_path": "models/baseline-cpu/lstm/h30",
+      "reference_path": "models/baseline-cpu/lstm/h30"
+    },
+    {
+      "horizon": 50,
+      "selected_path": "models/experiments/lstm-plateau-lr/scheduled/lstm/h50",
+      "reference_path": "models/lstm-lr0003-h32/lstm/h50"
+    }
+  ]
+}
