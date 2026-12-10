@@ -14,6 +14,8 @@ htmlcov/
 .env
 .env.*
 !.env.example
+/results/launch_state.json
+/models/.*.launch.lock
 
 # Generated artifacts; preserve the directory scaffold
 #/models/**

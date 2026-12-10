@@ -7,6 +7,9 @@ from sklearn.metrics import confusion_matrix
 from config import MODELS_DIR, RESULTS_DIR
 from evaluate import engine_metrics, evaluate
 from training_common import read_json, file_hash
+from artifact_paths import run_paths
+
+SMOKE_MODELS = run_paths(MODELS_DIR.parent, 'stage2-smoke')[0]
 
 class EvaluationTests(unittest.TestCase):
     def test_premature_valid_and_failure_only(self):
@@ -49,14 +52,14 @@ class EvaluationTests(unittest.TestCase):
             evaluate(Path("stage2-smoke"), run_kind="experiment")
 
 
-@unittest.skipUnless((MODELS_DIR / "stage2-smoke/run.json").exists(),
+@unittest.skipUnless((SMOKE_MODELS / "run.json").exists(),
                      "Optional integration check requires saved stage2-smoke models")
 class SavedRunEvaluationTests(unittest.TestCase):
     def test_export_matches_independent_counts_and_frozen_scores(self):
         RESULTS_DIR.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=RESULTS_DIR) as temporary:
             target = Path(temporary) / "evaluation"
-            evaluate(MODELS_DIR / "stage2-smoke", output_dir=target)
+            evaluate(SMOKE_MODELS, output_dir=target)
             config = read_json(target / "evaluation_config.json")
             self.assertEqual(config["run_kind"], "verification")
             for filename, digest in config["result_hashes"].items():
@@ -89,4 +92,4 @@ class SavedRunEvaluationTests(unittest.TestCase):
             for _, row in metrics[metrics.split == "held_out"].iterrows():
                 self.assertEqual(row.detected_engines + row.missed_engines, 15)
             with self.assertRaisesRegex(ValueError, "already exists"):
-                evaluate(MODELS_DIR / "stage2-smoke", output_dir=target)
+                evaluate(SMOKE_MODELS, output_dir=target)

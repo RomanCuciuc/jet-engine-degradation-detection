@@ -2,7 +2,6 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 if [[ ! -x .venv/bin/python ]]; then
-    echo "Environment missing. Run bash setup.sh first." >&2
-    exit 1
+    bash setup.sh
 fi
-exec .venv/bin/python setup_project.py --run
+exec .venv/bin/python -B launch.py run "$@"

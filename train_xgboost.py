@@ -20,11 +20,19 @@ def main(argv=None):
     parser.add_argument("--estimators", type=int, default=XGBOOST_DEFAULTS["estimators"])
     parser.add_argument("--max-depth", type=int, default=XGBOOST_DEFAULTS["max_depth"])
     parser.add_argument("--learning-rate", type=float, default=XGBOOST_DEFAULTS["learning_rate"])
+    parser.add_argument("--reg-lambda", type=float, default=1.0)
 
     args = parser.parse_args(argv)
 
     try:
         check_options(args)
+
+        from artifact_paths import protect_archived_run
+
+        protect_archived_run(args.models_dir, args.run_name)
+
+        if not np.isfinite(args.reg_lambda) or args.reg_lambda < 0:
+            raise ValueError("reg_lambda must be finite and nonnegative")
 
         if args.estimators < 1 or args.max_depth < 1 or not 0 < args.learning_rate <= 1:
             raise ValueError("Estimators/depth must be positive and learning rate must be in (0, 1]")
@@ -45,6 +53,7 @@ def main(argv=None):
                 #print(f"X Weight: {weight}")
 
                 parameters = dict(n_estimators=args.estimators,
+                                  reg_lambda=args.reg_lambda,
                                   max_depth=args.max_depth,
                                   learning_rate=args.learning_rate,
                                   objective="binary:logistic",

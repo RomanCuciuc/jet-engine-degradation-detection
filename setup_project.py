@@ -19,6 +19,10 @@ def check():
                  "config.py",
                  "preprocessing.py",
                  "app.py",
+                 "launch.py",
+                 "artifact_paths.py",
+                 "dashboard/app.py",
+                 "configs/selected_models.json",
                  "evaluate.py",
                  "train_xgboost.py",
                  "train_lstm.py",
@@ -46,7 +50,7 @@ def main():
         if args.run:
             if importlib.util.find_spec("streamlit") is None:
                 raise RuntimeError("Streamlit is missing. Run setup.bat or bash setup.sh first.")
-            subprocess.run([sys.executable, "-m", "streamlit", "run", str(ROOT / "app.py")], cwd=ROOT, check=True)
+            subprocess.run([sys.executable, str(ROOT / "launch.py"), "run"], cwd=ROOT, check=True)
         elif not args.check:
             environment = ROOT / ".venv"
             interpreter = environment / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
@@ -68,7 +72,7 @@ def main():
                             "'Streamlit', streamlit.__version__, 'pandas', pandas.__version__)"],
                            check=True)
 
-            print("Setup complete. Run preprocessing.py with the .venv Python interpreter.")
+            print("Setup complete. Use run.bat / bash run.sh for saved models, or train_and_run.bat / bash train_and_run.sh to train.")
         else:
             print("Python and required files verified")
     except (OSError, RuntimeError, subprocess.CalledProcessError) as error:

@@ -1,4 +1,4 @@
-"""Shared FD001 experiment configuration."""
+# Shared FD001 experiment configuration.
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent

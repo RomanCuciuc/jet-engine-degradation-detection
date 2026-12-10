@@ -1,0 +1,75 @@
+{
+  "reference_run": "best-repeat-cpu",
+  "selection": "Fixed validation-selected configurations. No test-driven tuning.",
+  "models": [
+    {
+      "model": "xgboost",
+      "horizon": 20,
+      "options": {
+        "estimators": 300,
+        "max-depth": 3,
+        "learning-rate": 0.05,
+        "reg-lambda": 1.0
+      },
+      "plateau_scheduler": false
+    },
+    {
+      "model": "xgboost",
+      "horizon": 30,
+      "options": {
+        "estimators": 1000,
+        "max-depth": 2,
+        "learning-rate": 0.03,
+        "reg-lambda": 3.0
+      },
+      "plateau_scheduler": false
+    },
+    {
+      "model": "xgboost",
+      "horizon": 50,
+      "options": {
+        "estimators": 1000,
+        "max-depth": 2,
+        "learning-rate": 0.05,
+        "reg-lambda": 3.0
+      },
+      "plateau_scheduler": false
+    },
+    {
+      "model": "lstm",
+      "horizon": 20,
+      "options": {
+        "epochs": 50,
+        "batch-size": 128,
+        "hidden-size": 32,
+        "learning-rate": 0.0003,
+        "min-delta": 0.0
+      },
+      "plateau_scheduler": true
+    },
+    {
+      "model": "lstm",
+      "horizon": 30,
+      "options": {
+        "epochs": 50,
+        "batch-size": 128,
+        "hidden-size": 32,
+        "learning-rate": 0.001,
+        "min-delta": 0.0
+      },
+      "plateau_scheduler": false
+    },
+    {
+      "model": "lstm",
+      "horizon": 50,
+      "options": {
+        "epochs": 50,
+        "batch-size": 128,
+        "hidden-size": 32,
+        "learning-rate": 0.0003,
+        "min-delta": 0.0
+      },
+      "plateau_scheduler": true
+    }
+  ]
+}

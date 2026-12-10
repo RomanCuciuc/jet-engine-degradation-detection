@@ -2,8 +2,14 @@
 setlocal
 cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (
-    echo Environment missing. Run setup.bat first.
-    exit /b 1
+    call setup.bat
+    if errorlevel 1 goto failed
 )
-".venv\Scripts\python.exe" setup_project.py --run
-exit /b %errorlevel%
+".venv\Scripts\python.exe" -B launch.py run %*
+if errorlevel 1 goto failed
+exit /b 0
+:failed
+echo.
+echo Launch did not complete. See the message above.
+pause
+exit /b 1

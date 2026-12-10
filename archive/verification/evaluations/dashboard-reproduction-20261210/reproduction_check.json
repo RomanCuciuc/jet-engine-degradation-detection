@@ -1,0 +1,56 @@
+{
+  "reference_run": "best-repeat-cpu",
+  "reproduction_run": "dashboard-reproduction-20261210",
+  "purpose": "Workflow reproduction check; no model selection or new independent research evidence.",
+  "reference_artifact_hashes_unchanged": true,
+  "prediction_and_evaluation_values_identical": true,
+  "ignored_comparison_columns": [
+    "run_name",
+    "run_kind",
+    "*_seconds"
+  ],
+  "models": [
+    {
+      "model": "xgboost",
+      "horizon": 20,
+      "best_step": 155,
+      "validation_scores_identical": true,
+      "frozen_thresholds_identical": true
+    },
+    {
+      "model": "xgboost",
+      "horizon": 30,
+      "best_step": 384,
+      "validation_scores_identical": true,
+      "frozen_thresholds_identical": true
+    },
+    {
+      "model": "xgboost",
+      "horizon": 50,
+      "best_step": 193,
+      "validation_scores_identical": true,
+      "frozen_thresholds_identical": true
+    },
+    {
+      "model": "lstm",
+      "horizon": 20,
+      "best_step": 25,
+      "validation_scores_identical": true,
+      "frozen_thresholds_identical": true
+    },
+    {
+      "model": "lstm",
+      "horizon": 30,
+      "best_step": 4,
+      "validation_scores_identical": true,
+      "frozen_thresholds_identical": true
+    },
+    {
+      "model": "lstm",
+      "horizon": 50,
+      "best_step": 20,
+      "validation_scores_identical": true,
+      "frozen_thresholds_identical": true
+    }
+  ]
+}

@@ -1,4 +1,3 @@
-"""Independently audit frozen evaluation CSVs and aggregate paired outcomes."""
 import hashlib
 import json
 from pathlib import Path
@@ -27,8 +26,10 @@ keys = ["split","model","horizon","threshold_policy"]
 assert len(m)==24 and set(p.run_kind)=={"experiment"}
 assert not p.duplicated(keys+["engine_id","cycle"]).any()
 records = {}
+
 def close(a,b):
     assert (pd.isna(a) and pd.isna(b)) or np.isclose(a,b,rtol=1e-10,atol=1e-10), (a,b)
+
 for key,g in p.groupby(keys):
     split,model,h,policy=key
     row=m.set_index(keys).loc[key]
@@ -38,9 +39,11 @@ for key,g in p.groupby(keys):
     assert np.array_equal(g.predicted_label.to_numpy(),(g.warning_score.to_numpy()>=threshold).astype(int))
     assert np.array_equal(g.true_label.to_numpy(),(g.true_rul.to_numpy()<=h).astype(int))
     tn,fp,fn,tp=confusion_matrix(g.true_label,g.predicted_label).ravel()
+
     for k,v in dict(tn=tn,fp=fp,fn=fn,tp=tp,precision=tp/(tp+fp),recall=tp/(tp+fn),f1=2*tp/(2*tp+fp+fn),fpr=fp/(fp+tn)).items():
         close(row[k],v)
     valid_leads=[];raw_leads=[];premature=0;opportunities=0
+
     for eid,eg in g.groupby("engine_id"):
         eg=eg.sort_values("cycle")
         assert np.all(np.diff(eg.cycle)==1)

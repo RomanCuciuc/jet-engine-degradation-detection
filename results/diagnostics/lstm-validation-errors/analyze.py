@@ -1,4 +1,3 @@
-"""Descriptive error audit of frozen LSTM predictions on validation only."""
 import csv
 import json
 from pathlib import Path
@@ -15,9 +14,9 @@ from modeling import SavedPredictor
 from training_common import file_hash, read_json, validation_metrics
 
 REFERENCES = {
-    20: "models/experiments/lstm-plateau-lr/scheduled/lstm/h20",
-    30: "models/baseline-cpu/lstm/h30",
-    50: "models/experiments/lstm-plateau-lr/scheduled/lstm/h50",
+    20: "archive/experiments/lstm-plateau-lr/scheduled/lstm/h20",
+    30: "archive/experiments/baseline-cpu/lstm/h30",
+    50: "archive/experiments/lstm-plateau-lr/scheduled/lstm/h50",
 }
 
 
@@ -32,6 +31,7 @@ def runs(mask, cycles):
     positions = np.flatnonzero(mask)
     if not len(positions):
         return []
+
     groups = np.split(positions, np.flatnonzero(np.diff(cycles[positions]) != 1) + 1)
     return [dict(start_cycle=int(cycles[g[0]]), end_cycle=int(cycles[g[-1]]), length=len(g)) for g in groups]
 
@@ -40,6 +40,7 @@ def main():
     torch.set_num_threads(2)
     protected = {str(p.relative_to(SOURCE)): file_hash(p) for p in (SOURCE / "models").rglob("*") if p.is_file()}
     summary, engine_rows, bands, errors = [], [], [], []
+
     with np.load(SOURCE / "results/windows_validation.npz", allow_pickle=False) as v:
         ids, cycles, rul = v["engine_id"], v["cycle"], v["rul"]
         assert len(ids) == 2875 and len(np.unique(ids)) == 15
@@ -57,8 +58,11 @@ def main():
                 np.testing.assert_allclose(SavedPredictor(directory).predict_inputs(v["lstm"]), scores, rtol=1e-6, atol=1e-7)
                 q = np.clip(scores, np.finfo(np.float64).eps, 1-np.finfo(np.float64).eps)
                 loss = -(y*np.log(q)+(1-y)*np.log1p(-q))
+
                 assert abs(loss.mean() - log_loss(y, scores)) < 1e-12
+
                 margin = rul - h
+
                 for policy, saved in m["thresholds"].items():
                     threshold = saved["threshold"]
                     measured = validation_metrics(y, scores, threshold)

@@ -1,4 +1,3 @@
-"""Validate FD001 and prepare common causal inputs for XGBoost and LSTM."""
 import argparse
 import csv
 import hashlib
@@ -164,13 +163,16 @@ def reference_checks(train, rul):
         values = train[:, sensor + 4]
         measured = [values.mean(), values.std(ddof=1), values.min(), values.max(),
                     np.corrcoef(values, rul)[0, 1]]
+
         if not np.allclose(measured[:4], baseline[:4], atol=.00051, rtol=0):
             raise ValueError(f"Reference statistics differ for sensor {sensor}")
         if abs(measured[4] - baseline[4]) > .00000051:
             raise ValueError(f"Reference correlation differs for sensor {sensor}")
         statistics[f"sensor_{sensor}"] = dict(zip(
             ("mean", "sample_std", "min", "max", "correlation_rul"), measured))
+
     index = np.flatnonzero((train[:, 0] == 1) & (train[:, 1] == 150))[0]
+
     if rul[index] != 42 or not np.allclose(
         train[index, [2, 3, 4, 6, 8, 15, 16]],
         [.001, -.0003, 100, 643.06, 1409.22, 47.60, 520.50],
@@ -210,13 +212,13 @@ def prepare(data_dir=DATA_DIR, output_dir=RESULTS_DIR, width=WINDOW, seed=SEED):
     prepared = {name: prepare_windows(rows, rul, metadata, width)
                 for name, (rows, rul, _) in partitions.items()}
 
-    audit = {"files": {}, "reference_statistics": statistics,
-             "retained_sensors": metadata["sensors"]}
+    audit = {"files": {}, "reference_statistics": statistics, "retained_sensors": metadata["sensors"]}
 
     for filename in ("train_FD001.txt", "test_FD001.txt", "RUL_FD001.txt"):
         audit["files"][filename] = {
             "sha256": hashlib.sha256((data_dir / filename).read_bytes()).hexdigest()
         }
+
     for name, rows in (("train_FD001.txt", train), ("test_FD001.txt", test)):
         lengths = [int((rows[:, 0] == engine).sum()) for engine in range(1, 101)]
         audit["files"][name].update(
@@ -226,6 +228,7 @@ def prepare(data_dir=DATA_DIR, output_dir=RESULTS_DIR, width=WINDOW, seed=SEED):
             maximum_length=max(lengths),
             constant_columns=[COLUMNS[i] for i in range(26) if np.ptp(rows[:, i]) == 0],
         )
+
     audit["files"]["RUL_FD001.txt"].update(values=len(final_rul), minimum=int(final_rul.min()), maximum=int(final_rul.max()))
     output_dir.mkdir(parents=True, exist_ok=True)
 

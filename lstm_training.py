@@ -12,7 +12,7 @@ from modeling import SensorLSTM
 
 def fit_lstm(train_inputs, train_labels, validation_inputs, validation_labels,
              *, hidden_size, epochs, batch_size, learning_rate, patience,
-             min_delta, seed, threads, weight):
+             min_delta, seed, threads, weight, scheduler_config=None):
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -20,6 +20,8 @@ def fit_lstm(train_inputs, train_labels, validation_inputs, validation_labels,
     torch.use_deterministic_algorithms(True)
     model = SensorLSTM(train_inputs.shape[2], hidden_size)
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
+    scheduler = (torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, **scheduler_config)
+                 if scheduler_config else None)
     training_loss = nn.BCEWithLogitsLoss(pos_weight=torch.tensor(weight, dtype=torch.float32))
 
     # Checkpoint selection uses unweighted validation log loss for both weighting policies.
@@ -68,6 +70,8 @@ def fit_lstm(train_inputs, train_labels, validation_inputs, validation_labels,
             raise ValueError("Nonfinite LSTM validation loss")
         history.append({"epoch": epoch, "train_loss": total / len(training_set),
                         "validation_loss": score, "epoch_seconds": time.perf_counter() - epoch_start})
+        if scheduler:
+            history[-1]["learning_rate_used"] = optimizer.param_groups[0]["lr"]
 
         if score < best_loss:
             best_loss, best_epoch = score, epoch
@@ -78,6 +82,9 @@ def fit_lstm(train_inputs, train_labels, validation_inputs, validation_labels,
             waiting += 1
         print(f"Epoch {epoch}: train loss={history[-1]['train_loss']:.6f}, validation loss={score:.6f}", flush=True)
 
+        if scheduler:
+            scheduler.step(score)
+            history[-1]["learning_rate_next"] = optimizer.param_groups[0]["lr"]
         if waiting >= patience:
             break
     if best_state is None:

@@ -11,8 +11,59 @@ on training engines and saves aligned inputs. XGBoost and LSTM training, validat
 threshold selection, model persistence and inference are implemented for all three
 horizons. Frozen-model evaluation exports cycle predictions, classification metrics,
 engine warning events and paired comparisons for complete held-out and truncated
-official test histories. A basic Streamlit dashboard explores these saved results.
+official test histories. A four-section Streamlit dashboard explores these saved results.
 Short verification runs are explicitly separated from research experiments.
+
+## Start the application
+
+The project provides two launch workflows. On Windows, double-click the appropriate
+file in this directory. Python 3.14 must already be installed; when .venv is absent,
+the launcher runs setup to install the pinned dependencies.
+
+| Workflow | Windows | Linux/macOS |
+|---|---|---|
+| Use trained models | `run.bat` | `bash run.sh` |
+| Train all six models, evaluate and open the dashboard | `train_and_run.bat` | `bash train_and_run.sh` |
+
+The saved-model workflow loads and checks the six model bundles. It reuses a
+verified evaluation when present, or generates predictions and evaluation files
+when absent. It then opens the local dashboard in the default browser. No model
+is fitted during this workflow or dashboard navigation. Missing models produce
+an explanatory error. The default run is the last successfully launched run, or
+`best-repeat-cpu` when there is no local launch history.
+
+The full workflow prepares FD001 in an isolated directory and trains the six fixed
+configurations in `configs/selected_models.json`. These reproduce the settings
+selected for `best-repeat-cpu`, including the H=20/H=50 LSTM learning-rate scheduler.
+Seed 42, the 70/15/15 engine split, CPU execution and validation threshold selection
+are unchanged. Models and thresholds are frozen before evaluation. The launcher
+does not search parameters or tune on held-out or official test data.
+
+Every full launch uses a new timestamped run name. Existing experiments are
+protected from overwrite. New files are stored in `models/<run-name>/`,
+`results/prepared/<run-name>/` and `results/evaluations/<run-name>/`.
+The training profile is saved with preparation artifacts; `launch_freeze.json`
+records model artifact checksums before evaluation. An interrupted run retains
+its completed files, and a new run name starts a fresh full workflow.
+
+Both wrappers delegate to `launch.py`, the common workflow entry point. Examples:
+
+```powershell
+.\run.bat --run-name best-repeat-cpu
+.\train_and_run.bat --run-name reproduction-01
+.venv\Scripts\python.exe -B launch.py run --run-name best-repeat-cpu --check-only
+.venv\Scripts\python.exe -B launch.py train --run-name verification-01 --run-kind verification --no-ui
+```
+
+`--check-only` validates the launch plan without training or writing artifacts.
+`--no-ui` completes the workflow without starting Streamlit. `--headless` starts
+Streamlit without opening a browser. `--port` selects a port; otherwise a free local
+port is chosen. The server listens only on 127.0.0.1. The launcher window remains
+open while the dashboard runs; Ctrl+C stops it. Saved research results are retained.
+New evaluations default to `experiment`; `--run-kind verification` marks execution
+checks, and smoke run names always produce verification results. Existing
+evaluations keep their recorded kind. `results/launch_state.json` is local state
+excluded from version control.
 
 ## System requirements and installation
 
@@ -97,7 +148,8 @@ The results directory contains the following reproducible outputs.
 
 Bundle filenames identify the split and source. Training, validation and held-out
 originate from train_FD001. Official test originates from test_FD001. Engine IDs
-are unique within their source. Generated artifacts are excluded from Git.
+are unique within their source. The repository can include saved research artifacts;
+local environment files, caches and launch state are excluded from Git.
 
 ## Training
 
@@ -187,8 +239,7 @@ Example using a saved LSTM artifact from the source directory:
                                               policy="validation_fpr")
 
 Model bundles are self-contained for inference. Training logs are stored beside
-each model to preserve independent runs. All generated model artifacts remain
-excluded from Git.
+each model to preserve independent runs.
 
 ## Evaluation
 
@@ -201,7 +252,7 @@ The default run kind is verification. A short execution check uses separate arti
 
     .venv\Scripts\python.exe train_xgboost.py --run-name stage2-smoke --estimators 8
     .venv\Scripts\python.exe train_lstm.py --run-name stage2-smoke --epochs 2
-    .venv\Scripts\python.exe evaluate.py --run-name stage2-smoke --run-kind verification
+    .venv\Scripts\python.exe launch.py run --run-name stage2-smoke --no-ui
 
 The two training commands create smoke artifacts when absent. Existing saved smoke
 models can be evaluated directly; training does not overwrite an existing horizon.
@@ -245,10 +296,10 @@ model's inference. It is not a separately optimized single-model pipeline benchm
 
 ## Application
 
-run.bat on Windows or bash run.sh on Linux/macOS launches the local Streamlit app
-using .venv. The app reads results/evaluations/*/evaluation_config.json and verifies
-result and dataset checksums. No fitting runs on launch or navigation. Without
-evaluation artifacts it displays prepared input inspection, with no model scores.
+The workflow launcher starts the local Streamlit app using .venv. The app reads
+results/evaluations/*/evaluation_config.json and verifies result and dataset
+checksums. Opening app.py directly without evaluation artifacts shows an explicit
+preparation message; it does not invent predictions.
 
 The four dashboard blocks are Engine Monitoring, Overall Performance, Warning
 Horizon Analysis and Engine-by-Engine Comparison. Select a saved run, partition,
@@ -263,13 +314,19 @@ failure annotations are retrospective in both modes. Official test curves stop a
 their observations even when inferred failure is later. Aggregate tables always
 describe the full selected evaluation partition, not the replay prefix.
 
-The interface provides confusion matrices, horizon comparisons and sortable paired
-engine results. Verification runs display a persistent warning. This is the basic
-analysis interface; publication-quality exported figures and final output styling
-are not implemented in this release.
+The interface uses a light content area and a dark control panel. XGBoost is blue
+and LSTM is orange consistently across decision cards and comparison charts.
+Detailed input matrices and timing records are expandable; the main engine table
+keeps paired timing and premature alarms visible. Verification runs display a
+persistent warning. The interactive output is a browser dashboard, not an
+automatically generated PDF. Evaluation CSV/JSON files remain the reusable output
+for research plots and reports.
 
 ## Project structure
 
+- launch.py orchestrates both workflows; app.py is the thin Streamlit entry point.
+- dashboard/ contains UI composition, styles, data loading and charts.
+- configs/selected_models.json records the six selected training configurations.
 - Docs/ contains project presentations.
 - Dataset/CMAPSSData/ contains original NASA files and documentation.
 - config.py defines shared parameters and paths.
@@ -312,7 +369,8 @@ censoring, independent confusion-count reconstruction, frozen policy scores and
 artifact hashes. Streamlit AppTest covers empty-artifact startup and navigation
 across cycle, policy, horizon and partition, including replay visibility.
 Saved-run integration checks are skipped when stage2-smoke model/evaluation artifacts
-are absent; these generated artifacts are not included in Git.
+are absent. Launcher checks cover saved-result reuse and protection against
+overwriting existing runs or silently training when models are missing.
 Linux/macOS installation and runtime execution remain unverified on those systems.
 
 ## CPU baseline training and validation (December 8, 2026)
@@ -366,9 +424,18 @@ scikit-learn. Both saved threshold policies were rechecked against the validatio
 scores. The environment passed pip check.
 
 Per-step learning histories and validation predictions remain in each model
-directory. `models/baseline-cpu/validation_summary.csv` contains both policies,
+directory. `archive/experiments/baseline-cpu/validation_summary.csv` contains both policies,
 loss diagnostics and measured training time. `validation_review.json` records
-the checks and validation-only scope. These generated artifacts are excluded
-from Git together with the model weights. Total recorded fitting/checkpoint time
+the checks and validation-only scope. Total recorded fitting/checkpoint time
 was approximately 2.34 seconds for XGBoost and 16.86 seconds for LSTM, excluding
 input validation, threshold selection and serialization.
+
+## Active runs and archives
+
+Active models stay in `models/`. Historical experiments are preserved under
+`archive/experiments/`, and technical checks under `archive/verification/`.
+See [archive inventory](archive/README.md) and [model directory](models/README.md).
+Archived evaluations appear only when **Show verification runs** is enabled.
+The launcher resolves archived runs by their original names. Archived run names
+cannot be reused for training. Historical commands describe completed runs;
+new training uses a new name through `train_and_run.bat` or `launch.py train`.

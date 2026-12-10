@@ -1,0 +1,104 @@
+{
+  "profile": {
+    "reference_run": "best-repeat-cpu",
+    "selection": "Fixed validation-selected configurations. No test-driven tuning.",
+    "models": [
+      {
+        "model": "xgboost",
+        "horizon": 20,
+        "options": {
+          "estimators": 300,
+          "max-depth": 3,
+          "learning-rate": 0.05,
+          "reg-lambda": 1.0
+        },
+        "plateau_scheduler": false
+      },
+      {
+        "model": "xgboost",
+        "horizon": 30,
+        "options": {
+          "estimators": 1000,
+          "max-depth": 2,
+          "learning-rate": 0.03,
+          "reg-lambda": 3.0
+        },
+        "plateau_scheduler": false
+      },
+      {
+        "model": "xgboost",
+        "horizon": 50,
+        "options": {
+          "estimators": 1000,
+          "max-depth": 2,
+          "learning-rate": 0.05,
+          "reg-lambda": 3.0
+        },
+        "plateau_scheduler": false
+      },
+      {
+        "model": "lstm",
+        "horizon": 20,
+        "options": {
+          "epochs": 50,
+          "batch-size": 128,
+          "hidden-size": 32,
+          "learning-rate": 0.0003,
+          "min-delta": 0.0
+        },
+        "plateau_scheduler": true
+      },
+      {
+        "model": "lstm",
+        "horizon": 30,
+        "options": {
+          "epochs": 50,
+          "batch-size": 128,
+          "hidden-size": 32,
+          "learning-rate": 0.001,
+          "min-delta": 0.0
+        },
+        "plateau_scheduler": false
+      },
+      {
+        "model": "lstm",
+        "horizon": 50,
+        "options": {
+          "epochs": 50,
+          "batch-size": 128,
+          "hidden-size": 32,
+          "learning-rate": 0.0003,
+          "min-delta": 0.0
+        },
+        "plateau_scheduler": true
+      }
+    ]
+  },
+  "artifact_sha256": {
+    "run.json": "675f058387b7a40134bc947ebb3a2771759d8af07994e4650bc3092a0f7bac0d",
+    "xgboost\\h20\\metadata.json": "07fa7e28cf5917dbd9f9137851d40ec2b474a2fa84931e26abac591b456e5b14",
+    "xgboost\\h20\\model.json": "a266288903b289a98eb488502bb7d0eb7b6be5a28fa2bbd21338e8c98f45e60d",
+    "xgboost\\h20\\training_logs.csv": "483b8ae5931c91b0465e1834844e22e7a183f6ecfa68561883a6d263af471327",
+    "xgboost\\h20\\validation_predictions.npz": "ead6624fd62bf6d55c1d48551c893ddc06f756708b3bc0731b887233a85cb71a",
+    "xgboost\\h30\\metadata.json": "abbdb353bf29ca4a7b6122a0ce661c5827395cdcf3b85819bf1e22356192113b",
+    "xgboost\\h30\\model.json": "f243e17266e76a6284e876c0bb4adee24e21eb0ab17a2853cee426483de444b3",
+    "xgboost\\h30\\training_logs.csv": "ecc2b98e58ef826a207b4ebd3fa9128156c01b88390493b3b290e5bd54c99e3a",
+    "xgboost\\h30\\validation_predictions.npz": "74e99c6f3319d0e8b231132935e34b2756899e20c35a689a4e4b681c71bdada7",
+    "xgboost\\h50\\metadata.json": "53b86ee7d876b6fabf4842a4c41d6518e9e57e40c3e320d9b22011b5bd8bb4d9",
+    "xgboost\\h50\\model.json": "5496a43f542508fbb04380849771b27af7474ed1731a43d1b10a17fe03838739",
+    "xgboost\\h50\\training_logs.csv": "8289f2a476d9a7803c3083749bcd3f9d87926030928f673e54483bbde12f91c1",
+    "xgboost\\h50\\validation_predictions.npz": "eb12358496c9463f9d314d2ceda8974c8b4ea484114c807cad904ee7141b4607",
+    "lstm\\h20\\metadata.json": "4624f9da9496c4d6b2e29b7844404b6d2f035879bb963e2aa85edcc97cb93e7d",
+    "lstm\\h20\\model.pt": "421e4a29d3acaf7564f1bd6f70fd314c7b5697eb82786e67328b4816a88ccee2",
+    "lstm\\h20\\training_logs.csv": "abe44cf0d06778e7ae3a1a2fa8efd48b4d8ffcc0ec02161abfc503a140f5f061",
+    "lstm\\h20\\validation_predictions.npz": "d8075016c6269da58a2f8a0a6d1bc9f2d7826a28fb3475a2428aae1155813def",
+    "lstm\\h30\\metadata.json": "eb680b7d0603c31de9d50fa5fccf4b028b922a5945412b9accea30f0f19ccffb",
+    "lstm\\h30\\model.pt": "7e5b1dae8b5f5d0c7fa1af222e3272a81fc05ee19d8850350101c96f1a2f076d",
+    "lstm\\h30\\training_logs.csv": "3a22f6717e3c69307981abbf7c7fd9ddd28d7db9831c57823d6577e1f1a3de65",
+    "lstm\\h30\\validation_predictions.npz": "bbf2794fe9de48cd082573ac70fdf7f633780a9cfacae5eef95a05e1936171b7",
+    "lstm\\h50\\metadata.json": "4c6d77894669d0932924e0a4b47d32d47738c7f86bb1e6b574c9c3d0d6570324",
+    "lstm\\h50\\model.pt": "91823560300676376e9f47d1e28ff9042bcc02092523a0a8bf6c9e00115bc4f5",
+    "lstm\\h50\\training_logs.csv": "70741239c01d24b402dd31025f92b350b528267e9fb7f9e9d4238c773f578390",
+    "lstm\\h50\\validation_predictions.npz": "134df369d8f7fd78f88307cd87f37837b5488ed2dee5f9ed3ccda475b8a488c5"
+  }
+}
