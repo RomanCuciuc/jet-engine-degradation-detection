@@ -7,6 +7,7 @@ NAMES = {"xgboost": "XGBoost", "lstm": "LSTM"}
 def apply_theme():
     st.markdown('''<style>
     .stApp {background:#f4f6f9; color:#172b41;}
+    [data-testid="stToolbar"], [data-testid="stAppDeployButton"], #MainMenu {display:none!important;}
     .block-container {max-width:1320px; padding-top:2.5rem; padding-bottom:3rem;}
     [data-testid="stSidebar"] {background:#14283e;}
     [data-testid="stSidebar"] h2, [data-testid="stSidebar"] p,
@@ -19,8 +20,7 @@ def apply_theme():
     .eyebrow {font-size:.73rem; letter-spacing:.16rem; text-transform:uppercase; font-weight:700; color:#567087; margin-bottom:.65rem;}
     .intro {font-size:1.05rem; color:#567087; max-width:850px; margin-bottom:1.4rem;}
     .model-card {background:white; border:1px solid #dce3eb; border-top:4px solid var(--model); border-radius:14px; padding:22px 25px; margin:5px 0 12px;}
-    .model-name {font-size:1.25rem; font-weight:700; color:var(--model);}
-    .model-method {color:#61758a; font-size:.85rem; margin:3px 0 18px;}
+    .model-name {font-size:1.25rem; font-weight:700; color:var(--model); margin-bottom:18px;}
     .score {font-size:2.4rem; font-weight:700; letter-spacing:-.07rem; line-height:1.15;}
     .score-label {font-size:.8rem; color:#61758a; margin:5px 0 15px;}
     .status {display:inline-block; padding:4px 10px; border-radius:6px; font-size:.85rem; font-weight:600; background:#edf2f7; color:#20384f;}
@@ -44,9 +44,8 @@ def model_card(row):
     model = row.model
     warning = int(row.predicted_label) == 1
     correct = int(row.predicted_label) == int(row.true_label)
-    method = "Engineered window features" if model == "xgboost" else "Learned temporal patterns"
     st.markdown(f'''<div class="model-card" style="--model:{COLORS[model]}">
-    <div class="model-name">{NAMES[model]}</div><div class="model-method">{method}</div>
+    <div class="model-name">{NAMES[model]}</div>
     <div class="score">{row.warning_score:.1%}</div><div class="score-label">Warning score</div>
     <span class="status {'warning' if warning else ''}">{'Degradation Warning' if warning else 'Normal'}</span>
     <div class="card-detail">Score {row.warning_score:.6f} &nbsp; / &nbsp; threshold {row.threshold:.6f}<br>

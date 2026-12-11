@@ -5,7 +5,7 @@ import streamlit as st
 import config as project
 from dashboard.data import load_evaluation, signature
 from dashboard.styles import apply_theme
-from dashboard.sections import monitoring, performance, horizons, engines
+from dashboard.sections import monitoring, performance
 
 
 def main():
@@ -36,7 +36,11 @@ def main():
         run=st.selectbox('Evaluation run',names,index=names.index(preferred) if preferred in names else 0)
         split=st.selectbox('Partition',['held_out','official_test'],format_func=lambda x: {'held_out':'Held-out · complete histories','official_test':'Official test · observed prefixes'}[x])
         horizon=st.selectbox('Warning horizon',project.HORIZONS,format_func=lambda h:f'{h} cycles')
-        policy=st.selectbox('Threshold policy',['baseline','validation_fpr'],format_func=lambda x:{'baseline':'Standard threshold (0.5)','validation_fpr':'Validation-selected thresholds'}[x])
+        threshold_policies = [
+            'baseline',
+            # 'validation_fpr',
+        ]
+        policy=st.selectbox('Threshold policy',threshold_policies,format_func=lambda x:{'baseline':'Standard threshold (0.5)','validation_fpr':'Validation-selected thresholds'}[x])
         st.divider()
         #st.caption('INPUT HISTORY')
        # st.caption('TARGET')
@@ -65,12 +69,5 @@ def main():
              predictions=chosen(frames['predictions']),metrics=chosen(frames['metrics'],False),
              paired=chosen(frames['paired_metrics']),engine_metrics=chosen(frames['engine_metrics']))
 
-    count=ctx['metrics'].iloc[0]
-
-    st.caption(f"{run} / {configuration['run_kind'].upper()} / {int(count.engines)} engines / {int(count.windows):,} windows / frozen models and thresholds")
-    monitoring(ctx); performance(ctx); horizons(ctx); engines(ctx)
-
-    with st.expander('Experiment provenance and training settings'):
-        st.json({key:{'parameters':value['parameters'],'scheduler':value.get('scheduler'),
-                      'thresholds':value['thresholds']} for key,value in configuration['model_metadata'].items()})
-    st.caption('NASA C-MAPSS FD001 · Offline research comparison · All charts use saved experimental predictions.')
+    monitoring(ctx)
+    performance(ctx)
